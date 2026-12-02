@@ -14,6 +14,10 @@ import AAdvantageCitiCard from './pages/CreditCards/AAdvantageCitiCard';
 import AAdvantageBusinessCard from './pages/CreditCards/AAdvantageBusinessCard';
 import Promotions from './pages/Promotions/Promotions';
 import IropDemo from './pages/IropDemo/IropDemo';
+import { MemberProvider } from './context/MemberContext';
+import AAdvantageAccount from './pages/AAdvantage/AAdvantageAccount';
+import AustinStays from './pages/AAdvantage/AustinStays';
+import ConciergeEdge from './pages/AAdvantage/ConciergeEdge';
 
 // The IROP demo is a full-bleed, phone-only stage, so it skips the site header/footer.
 const SiteChrome = ({ children }) => {
@@ -24,6 +28,7 @@ const SiteChrome = ({ children }) => {
 function App() {
   return (
     <BookingProvider>
+      <MemberProvider>
       <Router>
         <div className="App">
           <SiteChrome><Header /></SiteChrome>
@@ -32,6 +37,7 @@ function App() {
               <>
                 <Hero />
                 <BookingWidget />
+                <AustinStays />
                 <OffersSection />
               </>
             } />
@@ -43,10 +49,13 @@ function App() {
             <Route path="/credit-cards/business" element={<AAdvantageBusinessCard />} />
             <Route path="/promotions" element={<Promotions />} />
             <Route path="/irop-demo" element={<IropDemo />} />
+            <Route path="/aadvantage" element={<AAdvantageAccount />} />
           </Routes>
           <SiteChrome><Footer /></SiteChrome>
+          <ConciergeEdge />
         </div>
       </Router>
+      </MemberProvider>
     </BookingProvider>
   );
 }

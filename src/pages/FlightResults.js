@@ -28,7 +28,7 @@ const FlightResults = () => {
   ];
 
   // Mock flight data
-  const mockFlights = [
+  const baseFlights = [
     {
       id: 1,
       flightNumber: 'AA 2782',
@@ -100,6 +100,7 @@ const FlightResults = () => {
       amenities: ['wifi', 'power', 'entertainment']
     }
   ];
+  const mockFlights = baseFlights.map((f) => ({ ...f, origin: searchParams.from, destination: searchParams.to }));
 
   const [flights, setFlights] = useState(mockFlights);
 

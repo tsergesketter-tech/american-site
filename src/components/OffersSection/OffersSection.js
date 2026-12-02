@@ -1,8 +1,31 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useMember } from '../../context/MemberContext';
 
 const OffersSection = () => {
   const [isPersonalized, setIsPersonalized] = useState(false);
+  const { personalized } = useMember();
+
+  // Destination content swapped in after an Austin search. Same card format and voice as
+  // the default offers, so it reads as the site's content, not a message to the visitor.
+  const austinOffers = [
+    {
+      id: 'aus-hotels',
+      title: 'Austin hotels from $176 a night',
+      description: 'Book with AAdvantage Hotels℠ and earn up to 10 miles per dollar, plus Loyalty Points toward status.',
+      image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&h=500&fit=crop',
+      linkText: 'Find hotels in Austin',
+      linkUrl: '#',
+    },
+    {
+      id: 'aus-vacations',
+      title: 'Save on an Austin getaway',
+      description: 'Bundle your flight and hotel with American Airlines Vacations℠ and earn bonus miles on the package.',
+      image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&h=500&fit=crop',
+      linkText: 'Explore Austin packages',
+      linkUrl: '#',
+    },
+  ];
 
   // Fallback offers - displayed until Personalization injects content
   const fallbackOffers = [
@@ -70,7 +93,7 @@ const OffersSection = () => {
 
           {/* Offers Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {fallbackOffers.map((offer) => (
+            {(personalized ? [...austinOffers, fallbackOffers[0]] : fallbackOffers).map((offer) => (
               <div
                 key={offer.id}
                 className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow"

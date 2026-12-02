@@ -1,11 +1,36 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useMember } from '../../context/MemberContext';
+import { useBooking } from '../../context/BookingContext';
+import { AUSTIN_IMAGE } from '../../pages/AAdvantage/data';
 
 const Hero = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const { personalized } = useMember();
+  const { updateSearchParams } = useBooking();
+  const navigate = useNavigate();
+  const searchAustin = (e) => {
+    e.preventDefault();
+    updateSearchParams?.({ from: 'ORD', fromCity: 'Chicago', to: 'AUS', toCity: 'Austin' });
+    navigate('/flights');
+  };
 
-  const slides = [
+  // Destination content swapped in after an Austin search, the way a Personalization
+  // decision would replace the lead hero. No member data here, just the place.
+  const destinationSlide = {
+    id: 'aus',
+    personal: true,
+    badge: 'NEW WINTER SCHEDULE',
+    title: 'Austin, any night of the week',
+    subtitle: 'Up to 9 daily flights from Chicago O’Hare',
+    bgColor: 'from-[#1b2a3a] to-[#1b2a3a]',
+    imageUrl: AUSTIN_IMAGE,
+    linkUrl: '/flights',
+    footnote: 'Schedules subject to change',
+  };
+
+  const baseSlides = [
     {
       id: 1,
       badge: 'LIMITED-TIME OFFER',
@@ -23,6 +48,9 @@ const Hero = () => {
       image: 'destinations'
     }
   ];
+  const slides = personalized ? [destinationSlide, ...baseSlides.slice(1)] : baseSlides;
+
+  useEffect(() => { setCurrentSlide(0); }, [personalized]);
 
   useEffect(() => {
     if (!isPaused) {
@@ -53,13 +81,17 @@ const Hero = () => {
         >
           <div className={`h-full bg-gradient-to-r ${slide.bgColor} relative`}>
             {/* Background image overlay */}
-            <div className="absolute inset-0 opacity-40">
+            <div className={`absolute inset-0 ${slide.personal ? 'opacity-100' : 'opacity-40'}`}>
               <div className="h-full w-full bg-cover bg-center"
                    style={{
-                     backgroundImage: `url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600&h=500&fit=crop')`
+                     backgroundImage: `url('${slide.imageUrl || 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600&h=500&fit=crop'}')`
                    }}
               />
             </div>
+
+            {slide.personal && (
+              <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/10" aria-hidden="true" />
+            )}
 
             {/* Content */}
             <div className="relative h-full max-w-7xl mx-auto px-4 flex items-center">
@@ -75,9 +107,10 @@ const Hero = () => {
                 </h1>
 
                 {/* Subtitle */}
-                {index === 0 ? (
+                {slide.personal || slide.id === 1 ? (
                   <Link
-                    to="/credit-cards/aadvantage-citi"
+                    to={slide.linkUrl || '/credit-cards/aadvantage-citi'}
+                    onClick={slide.personal ? searchAustin : undefined}
                     className="text-white text-xl mb-6 flex items-center gap-2 hover:underline cursor-pointer inline-flex"
                   >
                     {slide.subtitle}
@@ -94,12 +127,11 @@ const Hero = () => {
                   </p>
                 )}
 
-                {/* Terms */}
-                <p className="text-white text-sm opacity-80">Terms apply</p>
+                <p className="text-white text-sm opacity-80">{slide.footnote || 'Terms apply'}</p>
               </div>
 
               {/* Decorative credit cards (for first slide) */}
-              {index === 0 && (
+              {slide.id === 1 && (
                 <div className="hidden lg:block absolute right-20 top-1/2 transform -translate-y-1/2">
                   <div className="relative w-64 h-64">
                     {/* Simulated credit cards stack */}

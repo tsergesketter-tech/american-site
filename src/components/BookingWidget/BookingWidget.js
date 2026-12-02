@@ -2,10 +2,14 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBooking } from '../../context/BookingContext';
 import { trackFlightSearch } from '../../services/salesforceTracking';
+import { useMember } from '../../context/MemberContext';
 
 const BookingWidget = () => {
   const navigate = useNavigate();
   const { updateSearchParams } = useBooking();
+  const { addSignal, signals } = useMember();
+  // Prefill with the member's last search so the personalized homepage stays consistent.
+  const lastRoute = signals.find((x) => x.type === 'route_searched')?.id.split('-');
 
   // Airport options for American Airlines
   const airports = [
@@ -23,7 +27,8 @@ const BookingWidget = () => {
     { code: 'SEA', city: 'Seattle', name: 'Seattle (SEA)' },
     { code: 'LAS', city: 'Las Vegas', name: 'Las Vegas (LAS)' },
     { code: 'MCO', city: 'Orlando', name: 'Orlando (MCO)' },
-    { code: 'ATL', city: 'Atlanta', name: 'Atlanta (ATL)' }
+    { code: 'ATL', city: 'Atlanta', name: 'Atlanta (ATL)' },
+    { code: 'AUS', city: 'Austin', name: 'Austin (AUS)' }
   ];
 
   const [activeTab, setActiveTab] = useState('book');
@@ -31,14 +36,16 @@ const BookingWidget = () => {
   const [bookingType, setBookingType] = useState('flight');
   const [redeemMiles, setRedeemMiles] = useState(false);
   const [passengers, setPassengers] = useState(1);
-  const [from, setFrom] = useState('IND');
-  const [to, setTo] = useState('DFW');
+  const [from, setFrom] = useState(lastRoute?.[0] || 'IND');
+  const [to, setTo] = useState(lastRoute?.[1] || 'DFW');
   const [departDate, setDepartDate] = useState('2026-01-13');
 
   const handleSearch = () => {
     const searchParams = {
       from,
+      fromCity: airports.find((a) => a.code === from)?.city,
       to,
+      toCity: airports.find((a) => a.code === to)?.city,
       departDate,
       passengers,
       tripType
@@ -46,6 +53,9 @@ const BookingWidget = () => {
 
     // Track flight search with Salesforce
     trackFlightSearch(searchParams);
+
+    // The search is the upstream signal that personalizes the homepage and the account concierge.
+    addSignal({ type: 'route_searched', id: `${from}-${to}`, label: `${searchParams.fromCity} to ${searchParams.toCity}` });
 
     updateSearchParams(searchParams);
     navigate('/flights');

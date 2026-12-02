@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { useMember } from '../../context/MemberContext';
 
 const NAV_ITEMS = [
   { label: 'Plan travel' },
   { label: 'Travel information' },
-  { label: 'AAdvantage®' },
+  { label: 'AAdvantage®', to: '/aadvantage' },
   { label: 'Promotions', to: '/promotions' },
 ];
 
 const Header = () => {
   const [showHolidayBanner, setShowHolidayBanner] = useState(true);
   const [showDisclaimer, setShowDisclaimer] = useState(true);
+  const { member } = useMember();
 
   return (
     <header>
@@ -141,12 +143,15 @@ const Header = () => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </button>
-              <button className="whitespace-nowrap bg-aa-light-blue text-white px-5 py-2 rounded hover:bg-blue-700 transition">
-                Log in
-              </button>
-              <button className="hidden sm:block whitespace-nowrap border-2 border-aa-light-blue text-aa-light-blue px-5 py-1.5 rounded hover:bg-aa-light-blue hover:text-white transition">
-                Join
-              </button>
+              <Link
+                to="/aadvantage"
+                className="whitespace-nowrap inline-flex items-center gap-2 border-2 border-aa-light-blue text-aa-light-blue font-semibold px-4 py-1.5 rounded hover:bg-[#eef6fc] transition"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" /><circle cx="12" cy="10" r="3" /><path d="M6.5 18c1.3-2 3.2-3 5.5-3s4.2 1 5.5 3" />
+                </svg>
+                {member.firstName}
+              </Link>
             </div>
           </div>
         </div>

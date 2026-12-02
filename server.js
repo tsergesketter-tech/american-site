@@ -11,6 +11,7 @@ const { v4: uuidv4 } = require('uuid');
 const { kafkaService, TOPICS } = require('./services/kafkaService');
 const salesforcePubSub = require('./services/salesforcePubSub');
 const eventLogger = require('./services/eventLogger');
+const agentforceConcierge = require('./services/agentforceConcierge');
 
 const app = express();
 
@@ -605,6 +606,19 @@ function getAdminDashboardHtml() {
 </body>
 </html>`;
 }
+
+// ============================================
+// AAdvantage Concierge (Agentforce Agent API proxy)
+// ============================================
+
+app.post('/api/concierge', async (req, res) => {
+  try {
+    res.json(await agentforceConcierge.handle(req.body || {}));
+  } catch (error) {
+    console.error('[Concierge]', error.message);
+    res.status(error.status || 502).json({ error: error.message });
+  }
+});
 
 // ============================================
 // Static Files & React App
