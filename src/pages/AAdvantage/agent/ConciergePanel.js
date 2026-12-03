@@ -3,7 +3,7 @@ import { useMember } from '../../../context/MemberContext';
 import { sendMessage, sendAction, conciergeMode } from './client';
 import { UpgradePass, HotelOffer, CardOffer, BenefitsTable } from './OfferCards';
 import { UPGRADE_OFFER, fmt } from '../data';
-import { Close, Send, Check, Flightsymbol } from '../icons';
+import { Close, Check, Chevron, Flightsymbol } from '../icons';
 import { trackCustomEvent } from '../../../services/salesforceTracking';
 
 const STEP_MS = 620;
@@ -128,79 +128,70 @@ const ConciergePanel = () => {
       inert={panelOpen ? undefined : ''}
     >
       <header className="cg-head">
-        <div className="flex items-center gap-3 px-5 py-4">
-          <img src="/irop/aa-logo.png" alt="" className="w-9 h-9 rounded-full bg-white p-1" />
-          <div className="min-w-0 flex-1 leading-tight">
-            <h2 className="text-[1.15rem] font-semibold">AAdvantage® Concierge</h2>
-            <p className="text-[0.85rem] text-white/70">{m.member.firstName} · Trip {'KXPQ7M'}</p>
+        <div className="flex items-start gap-3 px-6 pt-5 pb-4">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[1.35rem] font-semibold text-[color:var(--aa-ink)] leading-tight">AAdvantage® Concierge</h2>
+            <p className="text-[0.95rem] text-[color:var(--aa-muted)]">Chicago to Austin, Dec 4. Record locator KXPQ7M</p>
           </div>
-          <button type="button" onClick={() => setPanelOpen(false)} className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10" aria-label="Close concierge">
-            <Close className="w-5 h-5" />
+          <button type="button" onClick={() => setPanelOpen(false)} className="w-9 h-9 -mr-2 flex items-center justify-center text-[color:var(--aa-link)] hover:bg-[#eef6fc] rounded" aria-label="Close concierge">
+            <Close className="w-6 h-6" />
           </button>
         </div>
-        <span className="cg-livery" />
       </header>
 
-      <div ref={bodyRef} className="cg-body px-5 py-5 space-y-5" aria-live="polite">
+      <div ref={bodyRef} className="cg-body" aria-live="polite">
         {conversation.length === 0 && (
-          <div className="cg-enter">
-            <p className="cg-reply">Hi {m.member.firstName}. I can see your Dec 4 trip to Austin and your AAdvantage® account.</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {['How do I hit Platinum on this trip?', 'Show Austin hotels', 'Keep Platinum next year'].map((c) => (
-                <button key={c} type="button" className="cg-chip" onClick={() => ask(c)}>{c}</button>
-              ))}
-            </div>
-          </div>
+          <section className="cg-turn cg-enter">
+            <p className="cg-reply">Get help with your trip, your status and your offers.</p>
+            <Related items={['How do I hit Platinum on this trip?', 'Show Austin hotels', 'Keep Platinum next year'].map((label) => ({ label }))} onPick={(c) => ask(c.label)} />
+          </section>
         )}
 
-        {conversation.map((t) =>
-          t.role === 'you' ? (
-            <div key={t.id} className="flex cg-enter"><p className="cg-you">{t.text}</p></div>
-          ) : (
-            <div key={t.id} className="cg-enter">
-              {t.steps?.length > 0 && (
-                <ul className="cg-steps mb-3">
-                  {t.steps.slice(0, Math.min(t.stepsDone + 1, t.steps.length)).map((s, i) => (
-                    <li key={s}>{i < t.stepsDone ? <StepTick /> : <span className="cg-spin" />}{s}</li>
-                  ))}
-                </ul>
-              )}
-              {t.done && (
-                <>
-                  {t.directives?.celebrate && <StatusMoment lp={m.loyaltyPoints} />}
-                  <p className="cg-reply">{t.text}</p>
-                  {t.offers?.length > 0 && <div className="mt-4 space-y-4">{t.offers.map(renderOffer)}</div>}
-                  {t.chips?.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {t.chips.map((c) => (
-                        <button key={c.label} type="button" className="cg-chip" disabled={busy} onClick={() => ask(c.label, c.intent)}>{c.label}</button>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          )
-        )}
+        {groupTurns(conversation).map(({ q, a }) => (
+          <section key={(q || a).id} className="cg-turn cg-enter">
+            {q && <h3 className="cg-q">{q.text}</h3>}
+            {a && (
+              <>
+                {a.steps?.length > 0 && !a.done && (
+                  <ul className="cg-steps">
+                    {a.steps.slice(0, Math.min(a.stepsDone + 1, a.steps.length)).map((st, i) => (
+                      <li key={st}>{i < a.stepsDone ? <StepTick /> : <span className="cg-spin" />}{st}</li>
+                    ))}
+                  </ul>
+                )}
+                {a.done && (
+                  <>
+                    {a.directives?.celebrate && <StatusMoment lp={m.loyaltyPoints} />}
+                    <p className="cg-reply">{a.text}</p>
+                    {a.steps?.length > 0 && (
+                      <p className="cg-checked"><StepTick />Checked {a.steps.length === 1 ? a.steps[0].replace(/^Checked /, '').toLowerCase() : 'your trip, status and prices'}</p>
+                    )}
+                    {a.offers?.length > 0 && <div className="mt-4 space-y-4">{a.offers.map(renderOffer)}</div>}
+                    {a.chips?.length > 0 && <Related items={a.chips} disabled={busy} onPick={(c) => ask(c.label, c.intent)} />}
+                  </>
+                )}
+              </>
+            )}
+            {q && !a && <ul className="cg-steps"><li><span className="cg-spin" />One moment</li></ul>}
+          </section>
+        ))}
       </div>
 
-      <form className="cg-composer px-4 py-3" onSubmit={(e) => { e.preventDefault(); ask(draft); }}>
-        <div className="flex items-center gap-2 border border-[color:var(--aa-line)] rounded-[4px] pl-3 pr-1 focus-within:border-[color:var(--aa-link)]">
-          <label htmlFor="cg-input" className="sr-only">Ask about your trip or AAdvantage account</label>
+      <form className="cg-composer px-6 pt-4 pb-3" onSubmit={(e) => { e.preventDefault(); ask(draft); }}>
+        <label htmlFor="cg-input" className="block text-[0.95rem] font-semibold text-[color:var(--aa-ink)] mb-1.5">Ask another question</label>
+        <div className="flex items-stretch gap-2">
           <input
             id="cg-input"
             ref={inputRef}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Ask about your trip or account"
+            placeholder="For example, can I use miles instead?"
             autoComplete="off"
-            className="flex-1 min-w-0 py-2.5 outline-none bg-transparent text-[color:var(--aa-ink)] placeholder-[#8794a0]"
+            className="cg-input flex-1 min-w-0"
           />
-          <button type="submit" disabled={!draft.trim() || busy} className="w-9 h-9 flex items-center justify-center rounded text-[color:var(--aa-link)] disabled:text-[#b8c1ca]" aria-label="Send">
-            <Send className="w-5 h-5" />
-          </button>
+          <button type="submit" disabled={!draft.trim() || busy} className="aa-btn-solid !px-5 !py-0 !text-[1rem]">Ask</button>
         </div>
-        <div className="mt-2 flex items-center justify-between text-[0.75rem] text-[color:var(--aa-muted)]">
+        <div className="mt-3 flex items-center justify-between text-[0.8rem] text-[color:var(--aa-muted)]">
           <span>Powered by Agentforce{conciergeMode() === 'agentforce' ? '' : ' (demo mode)'}</span>
           <button type="button" className="hover:underline" onClick={() => { setPanelOpen(false); m.reset(); }}>Reset demo</button>
         </div>
@@ -208,6 +199,30 @@ const ConciergePanel = () => {
     </aside>
   );
 };
+
+// Pairs each question with the answer that follows it so the drawer reads as Q&A sections.
+const groupTurns = (conv) => {
+  const out = [];
+  conv.forEach((t) => {
+    if (t.role === 'you') out.push({ q: t, a: null });
+    else if (out.length && !out[out.length - 1].a) out[out.length - 1].a = t;
+    else out.push({ q: null, a: t });
+  });
+  return out;
+};
+
+// Follow-ups as an aa.com-style related-links list.
+const Related = ({ items, onPick, disabled }) => (
+  <ul className="cg-related">
+    {items.map((c) => (
+      <li key={c.label}>
+        <button type="button" disabled={disabled} onClick={() => onPick(c)}>
+          {c.label}<Chevron className="w-5 h-5 flex-shrink-0" />
+        </button>
+      </li>
+    ))}
+  </ul>
+);
 
 const StatusMoment = ({ lp }) => (
   <div className="cg-enter mb-4 rounded-[8px] overflow-hidden border border-[color:var(--aa-line)] bg-white">

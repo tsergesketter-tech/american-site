@@ -72,14 +72,22 @@ function parseReply(messages = []) {
     .filter((m) => m.type === 'Inform' || m.type === 'Text')
     .map((m) => m.message || m.text || '')
     .join('\n\n');
-  const match = raw.match(/```json\s*([\s\S]*?)```/);
+  // The agent ends its reply with the website block: fenced ```json, or bare JSON (Agentforce may strip fences).
   let extras = {};
-  if (match) {
-    try { extras = JSON.parse(match[1]); } catch { extras = {}; }
+  let text = raw;
+  const fenced = raw.match(/```json\s*([\s\S]*?)```/);
+  const bareAt = raw.search(/\n\s*\{[\s\S]*\}\s*$/);
+  const block = fenced ? fenced[1] : bareAt >= 0 ? raw.slice(bareAt) : null;
+  if (block) {
+    try {
+      extras = JSON.parse(block);
+      text = fenced ? raw.replace(fenced[0], '') : raw.slice(0, bareAt);
+    } catch { extras = {}; }
   }
+  text = text.trim();
   return {
     steps: extras.steps || [],
-    text: raw.replace(/```json[\s\S]*?```/, '').trim(),
+    text,
     offers: extras.offers || [],
     chips: extras.chips || [],
     directives: extras.directives || {},

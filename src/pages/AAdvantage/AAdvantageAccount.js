@@ -4,6 +4,7 @@ import MemberBanner from './MemberBanner';
 import TripCard from './TripCard';
 import { ACTIVITY, PROMOTIONS, TIERS, fmt } from './data';
 import { Account, Star, Globe, Tag, Gear, Plane, Bed, External, Chevron, Sparkle, Flightsymbol } from './icons';
+import { Loaded, TripSkeleton, RowsSkeleton, OfferSkeleton } from './Skeletons';
 import './aadvantage.css';
 
 const NAV = [
@@ -44,13 +45,14 @@ const Overview = () => (
     <h2 id="ov-h" className="text-[3.4rem] font-bold text-[color:var(--aa-ink)] leading-none">Overview</h2>
 
     <h3 className="mt-10 mb-4 text-[1.7rem] font-semibold text-[color:var(--aa-ink)]">Your upcoming trip</h3>
-    <TripCard />
+    <Loaded ms={2400} label="your trip" skeleton={<TripSkeleton />}><TripCard /></Loaded>
 
     <div className="mt-14 flex items-end justify-between">
       <h3 className="text-[2.2rem] font-bold text-[color:var(--aa-ink)]">Recent activity</h3>
       <button type="button" className="aa-link text-[1.1rem]">View all activity »</button>
     </div>
     <p className="mt-2 text-[1.1rem]">Transactions may take up to 2 weeks to post.</p>
+    <Loaded ms={3000} label="recent activity" skeleton={<RowsSkeleton />}>
     <table className="mt-6 w-full text-left">
       <thead>
         <tr className="border-b-2 border-[color:var(--aa-ink)] text-[1.1rem] text-[color:var(--aa-ink)]">
@@ -81,6 +83,7 @@ const Overview = () => (
         ))}
       </tbody>
     </table>
+    </Loaded>
   </section>
 );
 
@@ -90,6 +93,7 @@ const Offers = () => {
     <section id="offers" aria-labelledby="of-h" className="mt-20 scroll-mt-6">
       <h2 id="of-h" className="text-[3rem] font-bold text-[color:var(--aa-ink)] leading-none">Promotions and offers</h2>
 
+      <Loaded ms={3400} label="your offers" skeleton={<><OfferSkeleton /><OfferSkeleton /></>}>
       <article id="card-offer" className="mt-8 bg-[color:var(--aa-wash)] border border-[color:var(--aa-line)] rounded-[6px] p-8 grid grid-cols-1 md:grid-cols-[10rem_minmax(0,1fr)] gap-8 scroll-mt-24">
         <div className="cg-card-art w-40 rotate-[-14deg] mt-4 p-3 flex flex-col justify-between self-start">
           <span className="text-[0.6rem] tracking-wide opacity-80">AAdvantage® Executive</span>
@@ -124,6 +128,7 @@ const Offers = () => {
           </article>
         ))}
       </div>
+      </Loaded>
     </section>
   );
 };

@@ -1,16 +1,12 @@
 import React from 'react';
 import { useMember } from '../../context/MemberContext';
-import { TRIP, UPGRADE_OFFER, HOTEL_NIGHTS, HOTEL_LP_PER_DOLLAR, AUSTIN_STAYS, fmt } from './data';
-import { Plane, Sparkle, Seat, Bed, Check } from './icons';
+import { TRIP } from './data';
+import { Plane, Check } from './icons';
+import StatusPlanner from './StatusPlanner';
 
-export const PLATINUM_PROMPT = 'How do I hit Platinum on this trip?';
-
-// Manage Trip summary. Works fully without the concierge; the concierge only adds focus and paths.
+// Manage Trip summary with the embedded status planner underneath.
 const TripCard = () => {
-  const { segments, pageFocus, openConcierge, upgradeSegment, bookHotel, hotelBooked, viewedStay, loyaltyPoints } = useMember();
-  const ordDfw = segments.find((s) => s.id === UPGRADE_OFFER.segmentId);
-  const stay = viewedStay || AUSTIN_STAYS[0];
-  const hotelLp = stay.nightly * HOTEL_NIGHTS * HOTEL_LP_PER_DOLLAR;
+  const { segments, pageFocus } = useMember();
 
   return (
     <section id="trip" aria-labelledby="trip-h" className="border border-[color:var(--aa-line)] rounded-[4px] bg-white overflow-hidden">
@@ -64,69 +60,9 @@ const TripCard = () => {
         ))}
       </ol>
 
-      {/* Agent-driven: the ways this trip closes the status gap. Plain page UI, usable without the panel. */}
-      {pageFocus.paths && (
-        <div className="aa-paths border-t border-[color:var(--aa-line)] bg-[color:var(--aa-wash)] px-7 py-6">
-          <h4 className="text-[1.2rem] font-semibold text-[color:var(--aa-ink)]">Ways this trip gets you to Platinum</h4>
-          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <PathOption
-              icon={<Seat className="w-6 h-6" />}
-              title={`First on ${ordDfw.flight}, ORD to DFW`}
-              lp={UPGRADE_OFFER.lp}
-              detail={`$${UPGRADE_OFFER.price}, seat ${UPGRADE_OFFER.seat}, ${ordDfw.firstSeatsLeft} seats left`}
-              done={ordDfw.upgraded}
-              doneLabel="Upgraded to First"
-              cta={`Upgrade for $${UPGRADE_OFFER.price}`}
-              onClick={() => upgradeSegment(ordDfw.id, { seat: UPGRADE_OFFER.seat, lp: UPGRADE_OFFER.lp })}
-              closes={!ordDfw.upgraded && loyaltyPoints + UPGRADE_OFFER.lp >= 75000}
-            />
-            <PathOption
-              icon={<Bed className="w-6 h-6" />}
-              title={`${stay.name}, ${HOTEL_NIGHTS} nights`}
-              lp={hotelLp}
-              detail={`$${stay.nightly * HOTEL_NIGHTS} total with AAdvantage Hotels℠`}
-              done={hotelBooked === stay.id}
-              doneLabel="Hotel booked"
-              cta="Book hotel"
-              onClick={() => bookHotel(stay, hotelLp)}
-              closes={hotelBooked !== stay.id && loyaltyPoints + hotelLp >= 75000}
-            />
-          </div>
-        </div>
-      )}
-
-      <div className="border-t border-[color:var(--aa-line)] px-7 py-4 flex flex-wrap items-center gap-x-8 gap-y-2">
-        <button type="button" className="aa-prompt text-[1.05rem]" onClick={() => openConcierge(PLATINUM_PROMPT)}>
-          <Sparkle className="w-5 h-5" />
-          {PLATINUM_PROMPT}
-        </button>
-        <span className="text-[0.95rem] text-[color:var(--aa-muted)]">Bags, seats and trip extras</span>
-      </div>
+      <StatusPlanner />
     </section>
   );
 };
-
-const PathOption = ({ icon, title, lp, detail, cta, onClick, done, doneLabel, closes }) => (
-  <div className="bg-white border border-[color:var(--aa-line)] rounded-[4px] p-5 flex flex-col">
-    <div className="flex items-start gap-3">
-      <span className="text-[color:var(--aa-navy)] mt-0.5">{icon}</span>
-      <div className="min-w-0">
-        <p className="font-semibold text-[1.08rem] text-[color:var(--aa-ink)]">{title}</p>
-        <p className="text-[0.95rem] text-[color:var(--aa-muted)]">{detail}</p>
-      </div>
-    </div>
-    <p className="mt-3 text-[1.05rem]">
-      <span className="font-bold text-[color:var(--aa-red)]">+{fmt(lp)}</span> Loyalty Points
-      {closes && <span className="text-[color:var(--aa-ink)]">, enough for Platinum</span>}
-    </p>
-    <div className="mt-4">
-      {done ? (
-        <p className="inline-flex items-center gap-1.5 font-semibold text-[#1c6b33]"><Check className="w-5 h-5" />{doneLabel}</p>
-      ) : (
-        <button type="button" onClick={onClick} className="aa-btn-outline !text-[1rem] !py-2">{cta}</button>
-      )}
-    </div>
-  </div>
-);
 
 export default TripCard;

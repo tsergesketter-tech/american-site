@@ -2,6 +2,7 @@ import React from 'react';
 import { useMember } from '../../context/MemberContext';
 import { TIERS, fmt, nextTier } from './data';
 import { Info, External, Plane } from './icons';
+import { useLoaded, BannerSkeleton } from './Skeletons';
 
 // The ladder spaces tiers evenly (like aa.com), so LP maps piecewise onto it.
 const STOPS = [0, ...TIERS.map((t) => t.lp)];
@@ -54,9 +55,9 @@ const MemberBanner = () => {
   const proj = pageFocus.projection;
   const projected = proj ? loyaltyPoints + Math.max(proj.upgrade || 0, 0) + Math.max(proj.hotel || 0, 0) : loyaltyPoints;
   const flash = pageFocus.highlight === 'status';
+  const ready = useLoaded(1700);
 
-  return (
-    <section className={`aa-banner aa-banner-grid ${flash ? 'aa-flash' : ''}`} aria-label="AAdvantage summary">
+  const nameBlock = (
       <div className="aa-banner-name px-7 py-8 flex flex-col justify-between min-h-[260px] lg:min-h-[340px]">
         <h1 className="text-[1.9rem] font-semibold leading-tight">{member.firstName} {member.lastName}</h1>
         <div>
@@ -66,8 +67,14 @@ const MemberBanner = () => {
           <p className="mt-2 text-[0.95rem] italic opacity-95">Million Miler: {member.millionMiler} miles</p>
         </div>
       </div>
+  );
 
-      <div className="px-8 py-8 flex flex-col border-b lg:border-b-0 lg:border-r border-[color:var(--aa-line)]">
+  if (!ready) return <div role="status" aria-label="Loading your AAdvantage summary"><BannerSkeleton nameReady={nameBlock} /></div>;
+
+  return (
+    <section className={`aa-banner aa-banner-grid ${flash ? 'aa-flash' : ''}`} aria-label="AAdvantage summary">
+      {nameBlock}
+      <div className="aa-reveal px-8 py-8 flex flex-col border-b lg:border-b-0 lg:border-r border-[color:var(--aa-line)]">
         <h2 className="text-[1.1rem] font-semibold text-[color:var(--aa-ink)]">Award miles balance</h2>
         <p className="mt-5 text-[2.9rem] font-semibold tabular-nums text-[color:var(--aa-ink)] leading-none">{fmt(awardMiles)}</p>
         <p className="mt-5 text-[1.25rem] flex items-center gap-2">Award Miles <Info className="w-6 h-6 text-[color:var(--aa-link)]" /></p>
@@ -75,7 +82,7 @@ const MemberBanner = () => {
         <p className="mt-auto pt-8 text-[0.95rem] text-[color:var(--aa-muted)]">Miles expire on {member.milesExpire}</p>
       </div>
 
-      <div className="aa-status-col px-8 py-8">
+      <div className="aa-reveal aa-status-col px-8 py-8">
         <div>
           <h2 className="text-[1.1rem] font-semibold text-[color:var(--aa-ink)]">AAdvantage® status</h2>
           <p className="mt-5 text-[2.9rem] font-semibold tabular-nums text-[color:var(--aa-ink)] leading-none">{fmt(loyaltyPoints)}</p>
