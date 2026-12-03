@@ -5,6 +5,7 @@ import { UPGRADE_OFFER, HOTEL_NIGHTS, fmt } from './data';
 import { Seat, Bed, Check, Chevron, Sparkle } from './icons';
 
 export const PLATINUM_PROMPT = 'How do I hit Platinum on this trip?';
+const ADD_PROMPT = 'What else can I add to this trip?';
 const PLATINUM_LP = 75000;
 
 // Lookup stages, written the way aa.com words its own loading states. Durations vary so it
@@ -14,6 +15,7 @@ const STAGES = [
   { text: 'Checking First availability on AA 2307', ms: 1500 },
   { text: 'Checking hotels near your Austin arrival', ms: 1100 },
 ];
+const HOTEL_STAGES = [STAGES[0], STAGES[2]];
 const CONFIRM_MS = 2300;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -32,17 +34,22 @@ const StatusPlanner = () => {
 
   const upgraded = segments.some((s) => s.upgraded);
   const gap = Math.max(0, PLATINUM_LP - loyaltyPoints);
+  // Once the member is on track, the planner keeps going: it offers what still earns on this trip.
+  const onTrack = upgraded || gap === 0;
+  const prompt = onTrack ? ADD_PROMPT : PLATINUM_PROMPT;
+  const stages = onTrack ? HOTEL_STAGES : STAGES;
 
   const start = async () => {
+    if (onTrack && hotelBooked) { openConcierge(); return; }
     setPhase('loading');
     setError(null);
     setStage(0);
-    const call = sendMessage(PLATINUM_PROMPT, m, 'platinum');
+    const call = sendMessage(prompt, m, onTrack ? 'hotel' : 'platinum');
     try {
-      for (let i = 0; i < STAGES.length; i += 1) {
+      for (let i = 0; i < stages.length; i += 1) {
         if (!mounted.current) return;
         setStage(i);
-        await wait(STAGES[i].ms); // eslint-disable-line no-await-in-loop
+        await wait(stages[i].ms); // eslint-disable-line no-await-in-loop
       }
       const res = await call;
       if (!mounted.current) return;
@@ -50,7 +57,7 @@ const StatusPlanner = () => {
       setPhase('options');
       setPageFocus((f) => ({ ...f, ...res.directives, paths: false }));
       setConversation((c) => [...c,
-        { id: `u-${Date.now()}`, role: 'you', text: PLATINUM_PROMPT },
+        { id: `u-${Date.now()}`, role: 'you', text: prompt },
         { id: `a-${Date.now()}`, role: 'agent', steps: [], text: res.text, offers: [], chips: [], done: true },
       ]);
     } catch {
@@ -95,11 +102,18 @@ const StatusPlanner = () => {
   if (phase === 'idle') {
     return (
       <div className="border-t border-[color:var(--aa-line)] px-7 py-4">
-        {upgraded || gap === 0 ? (
-          <p className="flex items-center gap-2 text-[1.05rem] text-[color:var(--aa-ink)]">
-            <Check className="w-5 h-5 text-[#1c6b33]" />
-            You’ll reach AAdvantage Platinum® after this trip posts
-          </p>
+        {onTrack ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+            <p className="flex items-center gap-2 text-[1.05rem] text-[color:var(--aa-ink)]">
+              <Check className="w-5 h-5 text-[#1c6b33]" />
+              You’ll reach AAdvantage Platinum® after this trip posts
+            </p>
+            <button type="button" className="aa-expander" onClick={start} aria-expanded="false" aria-controls="sp-region">
+              <Sparkle className="w-5 h-5" />
+              {hotelBooked ? 'Ask about this trip' : ADD_PROMPT}
+              <Chevron className={`w-5 h-5 ${hotelBooked ? '' : 'rotate-90'}`} />
+            </button>
+          </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
             <button type="button" className="aa-expander" onClick={start} aria-expanded="false" aria-controls="sp-region">
@@ -120,21 +134,25 @@ const StatusPlanner = () => {
       <div className="sp-head px-7 pt-5 pb-4 flex items-start justify-between gap-4">
         <div>
           <h4 id="sp-h" className="text-[1.3rem] font-semibold text-[color:var(--aa-ink)]">
-            {phase === 'done' ? 'You’re on your way to Platinum' : 'Reach Platinum on this trip'}
+            {phase === 'done' ? 'You’re on your way to Platinum' : onTrack ? 'Add to your Austin trip' : 'Reach Platinum on this trip'}
           </h4>
           {phase !== 'done' && (
-            <p className="text-[1rem]">You need {fmt(gap)} more Loyalty Points by {m.member.qualificationEnds}.</p>
+            <p className="text-[1rem]">
+              {onTrack
+                ? 'You’re on track for Platinum. Hotels still earn 10 Loyalty Points per $1 toward Platinum Pro.'
+                : `You need ${fmt(gap)} more Loyalty Points by ${m.member.qualificationEnds}.`}
+            </p>
           )}
         </div>
-        {phase !== 'confirming' && phase !== 'done' && (
+        {phase !== 'confirming' && (
           <button type="button" className="aa-link text-[1rem] font-semibold whitespace-nowrap" onClick={() => { setPhase('idle'); setPageFocus({ projection: null, highlight: null, paths: false }); }}>
-            Close
+            {phase === 'done' ? 'Done' : 'Close'}
           </button>
         )}
       </div>
 
       <div aria-live="polite">
-        {phase === 'loading' && <Loading stage={stage} />}
+        {phase === 'loading' && <Loading stage={stage} stages={stages} />}
 
         {phase === 'options' && (
           <div className="px-7 pb-6">
@@ -171,10 +189,10 @@ const StatusPlanner = () => {
   );
 };
 
-const Loading = ({ stage }) => (
+const Loading = ({ stage, stages }) => (
   <div className="px-7 pb-7" role="status">
-    <div className="sp-bar" aria-hidden="true"><span style={{ width: `${((stage + 1) / STAGES.length) * 100}%` }} /></div>
-    <p className="mt-3 text-[1rem] text-[color:var(--aa-ink)]">{STAGES[stage].text}…</p>
+    <div className="sp-bar" aria-hidden="true"><span style={{ width: `${((stage + 1) / stages.length) * 100}%` }} /></div>
+    <p className="mt-3 text-[1rem] text-[color:var(--aa-ink)]">{stages[stage].text}…</p>
     <ul className="sp-options mt-4" aria-hidden="true">
       {[0, 1].map((i) => (
         <li key={i} className="sp-row sp-skel">
@@ -226,7 +244,7 @@ const HotelRow = ({ offer, gap, booked, onSelect }) => (
       <p className="text-[0.95rem] text-[color:var(--aa-muted)]">
         {offer.stay.area}, {offer.dates}{offer.fromSignal ? '. You saved this hotel' : ''}
       </p>
-      <div className="mt-2"><LpBadge lp={offer.lp} closes={offer.lp >= gap} /></div>
+      <div className="mt-2"><LpBadge lp={offer.lp} closes={gap > 0 && offer.lp >= gap} /></div>
     </div>
     <div className="sp-price">
       <p className="text-[1.25rem] font-semibold text-[color:var(--aa-ink)] tabular-nums">${fmt(offer.total)}</p>
