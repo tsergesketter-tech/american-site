@@ -45,9 +45,9 @@ async function getToken() {
 }
 
 const contextVariables = (ctx = {}) => [
-  { name: '$Context.MemberNumber', type: 'Text', value: ctx.memberNumber || '' },
-  { name: '$Context.LoyaltyPoints', type: 'Number', value: ctx.loyaltyPoints ?? 0 },
-  { name: '$Context.PageContext', type: 'Text', value: JSON.stringify(ctx) },
+  { name: 'MemberNumber', type: 'Text', value: ctx.memberNumber || '' },
+  { name: 'LoyaltyPoints', type: 'Number', value: ctx.loyaltyPoints ?? 0 },
+  { name: 'PageContext', type: 'Text', value: JSON.stringify(ctx) },
 ];
 
 async function startSession(ctx) {
