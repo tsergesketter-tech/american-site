@@ -26,9 +26,9 @@
 }
 
 /* Layout shifts left when the panel is docked open on wide screens. */
-.aa-acct-shell { transition: padding-right 320ms cubic-bezier(.2,.7,.2,1); }
+.App { transition: padding-right 320ms cubic-bezier(.2,.7,.2,1); }
 @media (min-width: 1180px) {
-  .aa-acct-shell.is-docked { padding-right: var(--cg-w); }
+  body.cg-docked .App { padding-right: var(--cg-w); }
 }
 
 .aa-link { color: var(--aa-link); }
@@ -295,7 +295,7 @@
 .cg-compose button:disabled { background: #c5ccd3; }
 
 @media (prefers-reduced-motion: reduce) {
-  .aa-acct-shell, .cg-panel, .aa-ladder-fill, .aa-ladder-plane, .aa-ladder-proj, .aa-seg { transition: none; }
+  .App, .aa-acct-shell, .cg-panel, .aa-ladder-fill, .aa-ladder-plane, .aa-ladder-proj, .aa-seg { transition: none; }
   .cg-enter, .aa-paths, .aa-flash, .cg-dots i { animation: none; }
   .cg-spin { animation-duration: 2400ms; }
   .cg-body { scroll-behavior: auto; }

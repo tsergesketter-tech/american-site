@@ -34,7 +34,17 @@ export const MemberProvider = ({ children }) => {
   const [state, setState] = useState(load);
   // Transient page directives the agent sends (not persisted): projected LP, highlighted region.
   const [pageFocus, setPageFocus] = useState({ projection: null, highlight: null, paths: false });
-  const [panelOpen, setPanelOpen] = useState(false);
+  // Open/closed survives reloads and page changes so the concierge never disappears mid-demo.
+  const [panelOpen, setPanelOpenRaw] = useState(() => {
+    try { return localStorage.getItem('aa-demo-panel-open') === '1'; } catch { return false; }
+  });
+  const setPanelOpen = useCallback((v) => {
+    setPanelOpenRaw((prev) => {
+      const next = typeof v === 'function' ? v(prev) : v;
+      try { localStorage.setItem('aa-demo-panel-open', next ? '1' : '0'); } catch { /* storage blocked */ }
+      return next;
+    });
+  }, []);
   const [pendingPrompt, setPendingPrompt] = useState(null);
 
   useEffect(() => {
@@ -70,13 +80,12 @@ export const MemberProvider = ({ children }) => {
   const reset = useCallback(() => {
     setState(initialState());
     setPageFocus({ projection: null, highlight: null, paths: false });
-    setPanelOpen(false);
   }, []);
 
   const openConcierge = useCallback((prompt) => {
     setPanelOpen(true);
     if (prompt) setPendingPrompt({ text: prompt, id: Date.now() });
-  }, []);
+  }, [setPanelOpen]);
 
   // Upstream signal: a search to Austin (or ?persona=maya for a quick demo start) personalizes the homepage.
   useEffect(() => {

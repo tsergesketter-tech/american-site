@@ -267,7 +267,7 @@ const ConciergePanel = () => {
         </div>
         <div className="mt-2 flex items-center justify-between text-[0.75rem] text-[color:var(--aa-muted)]">
           <span>Powered by Agentforce{conciergeMode() === 'agentforce' ? '' : ' (demo mode)'}</span>
-          <button type="button" className="hover:underline" onClick={() => { setPanelOpen(false); m.reset(); }}>Reset demo</button>
+          <button type="button" className="hover:underline" onClick={() => m.reset()}>Reset demo</button>
         </div>
       </form>
     </aside>

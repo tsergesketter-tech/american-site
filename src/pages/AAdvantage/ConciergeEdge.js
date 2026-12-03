@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMember } from '../../context/MemberContext';
 import ConciergePanel from './agent/ConciergePanel';
@@ -9,6 +9,10 @@ const ConciergeEdge = () => {
   const { pathname } = useLocation();
   const { panelOpen, openConcierge, reset } = useMember();
   const [cleared, setCleared] = useState(false);
+  // Dock the whole site beside the open panel, on every page.
+  useEffect(() => {
+    document.body.classList.toggle('cg-docked', panelOpen && !pathname.startsWith('/irop-demo'));
+  }, [panelOpen, pathname]);
   if (pathname.startsWith('/irop-demo')) return null;
   const onReset = () => {
     reset();
@@ -18,7 +22,7 @@ const ConciergeEdge = () => {
   };
   return (
     <>
-      {!panelOpen && pathname.startsWith('/aadvantage') && (
+      {!panelOpen && (
         <button type="button" className="cg-edge" onClick={() => openConcierge()} aria-label="Open AAdvantage Concierge">
           Concierge
         </button>
