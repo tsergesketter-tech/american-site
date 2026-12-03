@@ -14,6 +14,7 @@ import AAdvantageCitiCard from './pages/CreditCards/AAdvantageCitiCard';
 import AAdvantageBusinessCard from './pages/CreditCards/AAdvantageBusinessCard';
 import Promotions from './pages/Promotions/Promotions';
 import IropDemo from './pages/IropDemo/IropDemo';
+import RcsSend from './pages/RcsSend/RcsSend';
 import { MemberProvider } from './context/MemberContext';
 import AAdvantageAccount from './pages/AAdvantage/AAdvantageAccount';
 import AustinStays from './pages/AAdvantage/AustinStays';
@@ -49,6 +50,7 @@ function App() {
             <Route path="/credit-cards/business" element={<AAdvantageBusinessCard />} />
             <Route path="/promotions" element={<Promotions />} />
             <Route path="/irop-demo" element={<IropDemo />} />
+            <Route path="/rcs-send" element={<RcsSend />} />
             <Route path="/aadvantage" element={<AAdvantageAccount />} />
           </Routes>
           <SiteChrome><Footer /></SiteChrome>

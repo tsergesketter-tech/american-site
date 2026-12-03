@@ -12,6 +12,7 @@ const { kafkaService, TOPICS } = require('./services/kafkaService');
 const salesforcePubSub = require('./services/salesforcePubSub');
 const eventLogger = require('./services/eventLogger');
 const agentforceConcierge = require('./services/agentforceConcierge');
+const directSendRcs = require('./services/directSendRcs');
 
 const app = express();
 
@@ -616,6 +617,36 @@ app.post('/api/concierge', async (req, res) => {
     res.json(await agentforceConcierge.handle(req.body || {}));
   } catch (error) {
     console.error('[Concierge]', error.message);
+    res.status(error.status || 502).json({ error: error.message });
+  }
+});
+
+// ============================================
+// Marketing Cloud Direct Send (RCS)
+// ============================================
+
+app.get('/api/rcs/config', (req, res) => {
+  res.json(directSendRcs.config());
+});
+
+app.post('/api/rcs/send', async (req, res) => {
+  try {
+    const result = await directSendRcs.send(req.body || {}, req.get('x-demo-key'));
+    console.log('[DirectSend RCS]', result.status, `${result.ms}ms`);
+    res.json(result);
+  } catch (error) {
+    console.error('[DirectSend RCS]', error.message);
+    res.status(error.status || 502).json({ error: error.message });
+  }
+});
+
+app.post('/api/rcs/send-definition', async (req, res) => {
+  try {
+    const result = await directSendRcs.createDefinition(req.body || {}, req.get('x-demo-key'));
+    console.log('[DirectSend RCS] send definition', result.status);
+    res.json(result);
+  } catch (error) {
+    console.error('[DirectSend RCS]', error.message);
     res.status(error.status || 502).json({ error: error.message });
   }
 });

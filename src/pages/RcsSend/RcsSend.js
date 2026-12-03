@@ -1,0 +1,248 @@
+import React, { useEffect, useState } from 'react';
+
+// Demo console for Marketing Cloud Direct Send (RCS).
+// The server adds the token; see services/directSendRcs.js.
+
+const uuid = () =>
+  window.crypto?.randomUUID?.() ||
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+
+const PRESETS = {
+  'Connection at risk': { firstName: 'Maya', connectCity: 'Dallas/Fort Worth', newFlight: 'AA 1457', newDepartTime: '6:15 PM', seat: '23C', recordLocator: 'KXPQ7M' },
+  'Day before concierge': { firstName: 'Maya', destination: 'Austin', departTime: '7:05 AM', recordLocator: 'KXPQ7M' },
+  'Recovery milestone': { firstName: 'Maya', goodwillMiles: 5000, newTier: 'Platinum' },
+  'No variables': {},
+};
+
+const STORE = 'aa-rcs-send';
+const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
+const saved = load();
+
+export default function RcsSend() {
+  const [cfg, setCfg] = useState(null);
+  const [demoKey, setDemoKey] = useState(saved.demoKey || '');
+  const [sendDefinitionId, setSendDefinitionId] = useState(saved.sendDefinitionId || '');
+  const [to, setTo] = useState(saved.to || '+1');
+  const [individualId, setIndividualId] = useState(saved.individualId || 'Individual__dlm/');
+  const [preset, setPreset] = useState('Connection at risk');
+  const [contentText, setContentText] = useState(JSON.stringify(PRESETS['Connection at risk'], null, 2));
+  const [messageId, setMessageId] = useState(uuid());
+  const [sending, setSending] = useState(false);
+  const [log, setLog] = useState([]);
+
+  useEffect(() => {
+    fetch('/api/rcs/config').then((r) => r.json()).then((c) => {
+      setCfg(c);
+      if (!saved.sendDefinitionId && c.defaultDefinition) setSendDefinitionId(c.defaultDefinition);
+    }).catch(() => setCfg({ configured: false, error: 'Server not reachable' }));
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(STORE, JSON.stringify({ ...load(), demoKey, sendDefinitionId, to, individualId }));
+  }, [demoKey, sendDefinitionId, to, individualId]);
+
+  let contentError = null;
+  let content = {};
+  try { content = contentText.trim() ? JSON.parse(contentText) : {}; } catch (e) { contentError = e.message; }
+  const attributes = Object.keys(content).length ? { $content: content } : {};
+
+  const post = async (path, body) => {
+    const res = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(demoKey ? { 'x-demo-key': demoKey } : {}) },
+      body: JSON.stringify(body),
+    });
+    return { proxyStatus: res.status, ...(await res.json()) };
+  };
+
+  const send = async () => {
+    if (sending) return;
+    setSending(true);
+    const at = new Date().toLocaleTimeString();
+    try {
+      const data = await post('/api/rcs/send', { sendDefinitionId, to, individualId, attributes, messageId });
+      setLog((l) => [{ at, messageId, ...data }, ...l]);
+      // Retryable failures keep the same messageId; anything else gets a fresh one for the next message.
+      if (!(data.status === 429 || data.status === 503 || data.response?.reasonCode === 'RETRYABLE_SEND_FAILED')) setMessageId(uuid());
+    } catch (e) {
+      setLog((l) => [{ at, messageId, error: e.message }, ...l]);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const ready = cfg?.configured && /^539\w{12,15}$/.test(sendDefinitionId) && /^\+[1-9]\d{7,14}$/.test(to)
+    && /^Individual__dlm\/.+/.test(individualId) && !contentError;
+
+  return (
+    <div className="min-h-screen bg-slate-50 py-10">
+      <div className="max-w-5xl mx-auto px-4">
+        <div className="flex items-baseline justify-between mb-1">
+          <h1 className="text-2xl font-semibold text-slate-900">RCS Direct Send</h1>
+          <span className={`text-sm ${cfg?.configured ? 'text-green-700' : 'text-red-700'}`}>
+            {cfg == null ? 'Checking server…' : cfg.configured ? `Server ready → ${cfg.base}` : (cfg.error || 'Server is missing Salesforce credentials')}
+          </span>
+        </div>
+        <p className="text-sm text-slate-600 mb-6">
+          Every send is a real message. Cards, media and chips come from the CMS content linked to the send definition.
+        </p>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          <section className="bg-white rounded-lg shadow-sm p-5 space-y-4">
+            <Field label="Send definition ID" hint="Starts with 539">
+              <input className="input" value={sendDefinitionId} onChange={(e) => setSendDefinitionId(e.target.value.trim())} placeholder="539…" />
+            </Field>
+            <Field label="Phone (E.164)" hint="Use a phone you control">
+              <input className="input" value={to} onChange={(e) => setTo(e.target.value.replace(/[^\d+]/g, ''))} placeholder="+14155550100" />
+            </Field>
+            <Field label="Individual ID" hint="Data 360 Individual__dlm/{id}">
+              <input className="input" value={individualId} onChange={(e) => setIndividualId(e.target.value.trim())} />
+            </Field>
+            {cfg?.keyRequired && (
+              <Field label="Demo key" hint="Server requires it">
+                <input className="input" type="password" value={demoKey} onChange={(e) => setDemoKey(e.target.value)} />
+              </Field>
+            )}
+          </section>
+
+          <section className="bg-white rounded-lg shadow-sm p-5 flex flex-col">
+            <Field label="Personalization ($content)" hint="Match the content schema; numbers stay numbers">
+              <div className="flex flex-wrap gap-2 mb-2">
+                {Object.keys(PRESETS).map((name) => (
+                  <button key={name} type="button" onClick={() => { setPreset(name); setContentText(JSON.stringify(PRESETS[name], null, 2)); }}
+                    className={`text-xs px-2 py-1 rounded border ${preset === name ? 'bg-[#0078D2] text-white border-[#0078D2]' : 'bg-white text-slate-700 border-slate-300'}`}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+              <textarea className="input font-mono text-xs h-44" value={contentText} onChange={(e) => setContentText(e.target.value)} />
+              {contentError && <p className="text-xs text-red-700 mt-1">{contentError}</p>}
+            </Field>
+            <p className="text-xs text-slate-500 mt-3 break-all">messageId {messageId}</p>
+            <div className="flex gap-2 mt-2">
+              <button type="button" disabled={!ready || sending} onClick={send}
+                className="flex-1 bg-[#0078D2] disabled:bg-slate-300 text-white font-medium rounded py-2">
+                {sending ? 'Sending…' : 'Send RCS'}
+              </button>
+              <button type="button" onClick={() => setMessageId(uuid())} className="px-3 text-sm border border-slate-300 rounded text-slate-700">
+                New ID
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <section className="mt-6">
+          <h2 className="text-sm font-medium text-slate-800 mb-2">Results</h2>
+          {log.length === 0 && <p className="text-sm text-slate-500">Nothing sent yet.</p>}
+          <div className="space-y-3">{log.map((entry, i) => <Result key={i} entry={entry} />)}</div>
+        </section>
+
+        <CreateDefinition post={post} onCreated={setSendDefinitionId} />
+      </div>
+      <style>{`.input{width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:8px 10px;font-size:14px}.input:focus{outline:2px solid #0078D2;outline-offset:-1px}`}</style>
+    </div>
+  );
+}
+
+function CreateDefinition({ post, onCreated }) {
+  const [def, setDef] = useState({
+    name: 'aa-connection-at-risk-rcs@1.0.0',
+    senderId: '',
+    managedContentKey: '',
+    communicationSubscription: '',
+    messagePurpose: 'TRANSACTIONAL',
+    messageSendTiming: 'Anytime',
+    dataSpaceName: 'default',
+  });
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const set = (k) => (e) => setDef({ ...def, [k]: e.target.value });
+
+  const create = async () => {
+    setBusy(true);
+    try {
+      const data = await post('/api/rcs/send-definition', def);
+      setResult(data);
+      if (data.response?.sendDefinitionId) onCreated(data.response.sendDefinitionId);
+    } catch (e) {
+      setResult({ error: e.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <details className="mt-8 bg-white rounded-lg shadow-sm p-5">
+      <summary className="text-sm font-medium text-slate-800 cursor-pointer">Create a send definition (one-time setup)</summary>
+      <div className="grid md:grid-cols-2 gap-4 mt-4">
+        <Field label="Name" hint="Required"><input className="input" value={def.name} onChange={set('name')} /></Field>
+        <Field label="Sender ID" hint="Active RCS Messaging Channel, 0Mj…"><input className="input" value={def.senderId} onChange={set('senderId')} /></Field>
+        <Field label="CMS content key" hint="Published sfdc_cms__rcs content"><input className="input" value={def.managedContentKey} onChange={set('managedContentKey')} /></Field>
+        <Field label="Communication subscription" hint="Required, by name"><input className="input" value={def.communicationSubscription} onChange={set('communicationSubscription')} /></Field>
+        <Field label="Message purpose">
+          <select className="input" value={def.messagePurpose} onChange={set('messagePurpose')}>
+            <option>TRANSACTIONAL</option><option>PROMOTIONAL</option>
+          </select>
+        </Field>
+        <Field label="Send timing">
+          <select className="input" value={def.messageSendTiming} onChange={set('messageSendTiming')}>
+            <option>Anytime</option><option>NotDuringActiveSession</option><option>NotDuringOpenSession</option>
+          </select>
+        </Field>
+        <Field label="Data space"><input className="input" value={def.dataSpaceName} onChange={set('dataSpaceName')} /></Field>
+      </div>
+      <button type="button" disabled={busy || !def.name || !def.senderId || !def.communicationSubscription} onClick={create}
+        className="mt-4 bg-slate-800 disabled:bg-slate-300 text-white text-sm rounded px-4 py-2">
+        {busy ? 'Creating…' : 'Create send definition'}
+      </button>
+      {result && (
+        <pre className="text-xs bg-slate-50 p-2 mt-3 overflow-auto">
+          {result.response?.sendDefinitionId ? `Created ${result.response.sendDefinitionId} (filled in above)\n\n` : ''}
+          {JSON.stringify(result, null, 2)}
+        </pre>
+      )}
+    </details>
+  );
+}
+
+function Field({ label, hint, children }) {
+  return (
+    <label className="block">
+      <span className="flex justify-between text-sm font-medium text-slate-800 mb-1">
+        {label}{hint && <span className="text-xs font-normal text-slate-500">{hint}</span>}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+function Result({ entry }) {
+  const r = entry.response && typeof entry.response === 'object' && !Array.isArray(entry.response) ? entry.response : null;
+  const accepted = r?.status === 'SUCCESS';
+  const errors = Array.isArray(entry.response) ? entry.response : null; // platform errors come back as an array
+  return (
+    <div className={`bg-white rounded-lg shadow-sm p-4 border-l-4 ${accepted ? 'border-green-500' : 'border-red-500'}`}>
+      <div className="flex justify-between text-sm">
+        <span className="font-medium">
+          {entry.error ? `Error: ${entry.error}` : `HTTP ${entry.status}`}{entry.ms != null && ` · ${entry.ms} ms`}
+          {r?.status && ` · ${r.status}`}{r?.to && ` → ${r.to}`}
+        </span>
+        <span className="text-slate-500">{entry.at}</span>
+      </div>
+      {r?.status === 'FAIL' && <p className="text-sm text-red-700 mt-1">{r.reasonCode}{r.reason && `: ${r.reason}`}</p>}
+      {errors && errors.map((e, i) => <p key={i} className="text-sm text-red-700 mt-1">{e.errorCode && `${e.errorCode}: `}{e.message}</p>)}
+      {accepted && (
+        <p className="text-xs text-slate-500 mt-1">
+          Accepted by the channel{r.properties?.deliveryId && ` (delivery ${r.properties.deliveryId})`}. That doesn't confirm the phone received it.
+        </p>
+      )}
+      <details className="mt-2">
+        <summary className="text-xs text-slate-500 cursor-pointer">Request and response</summary>
+        <pre className="text-xs bg-slate-50 p-2 mt-1 overflow-auto">{JSON.stringify({ url: entry.url, sent: entry.sent, response: entry.response }, null, 2)}</pre>
+      </details>
+    </div>
+  );
+}
