@@ -10,12 +10,15 @@ const uuid = () =>
     return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
   });
 
-const PRESETS = {
-  'Connection at risk': { firstName: 'Maya', connectCity: 'Dallas/Fort Worth', newFlight: 'AA 1457', newDepartTime: '6:15 PM', seat: '23C', recordLocator: 'KXPQ7M' },
-  'Day before concierge': { firstName: 'Maya', destination: 'Austin', departTime: '7:05 AM', recordLocator: 'KXPQ7M' },
-  'Recovery milestone': { firstName: 'Maya', goodwillMiles: 5000, newTier: 'Platinum' },
-  'No variables': {},
-};
+// Demo order. Each preset carries its own send definition and $content fields (they match the CMS schema).
+const PRESET_LIST = [
+  { name: '1 · Welcome', def: '539Ho000000XZEU', content: { firstName: 'Maya', destination: 'Austin' } },
+  { name: '2 · Day before', def: '539Ho000000XZEZ', content: { firstName: 'Maya', destination: 'Austin', departTime: '7:05 AM' } },
+  { name: '3 · Connection at risk', def: '539Ho000000XZEP', content: { firstName: 'Maya', connectCity: 'Dallas/Fort Worth', newFlight: 'AA 1457', newDepartTime: '12:30 PM', seat: '12C' } },
+  { name: '4 · Recovery', def: '539Ho000000XZEe', content: { firstName: 'Maya', bonusPoints: '5,000', newTier: 'Platinum' } },
+];
+const PRESETS = Object.fromEntries(PRESET_LIST.map((p) => [p.name, p]));
+const FIRST = PRESET_LIST[2].name;
 
 const STORE = 'aa-rcs-send';
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
@@ -27,8 +30,8 @@ export default function RcsSend() {
   const [sendDefinitionId, setSendDefinitionId] = useState(saved.sendDefinitionId || '');
   const [to, setTo] = useState(saved.to || '+1');
   const [individualId, setIndividualId] = useState(saved.individualId || 'Individual__dlm/');
-  const [preset, setPreset] = useState('Connection at risk');
-  const [contentText, setContentText] = useState(JSON.stringify(PRESETS['Connection at risk'], null, 2));
+  const [preset, setPreset] = useState(FIRST);
+  const [contentText, setContentText] = useState(JSON.stringify(PRESETS[FIRST].content, null, 2));
   const [messageId, setMessageId] = useState(uuid());
   const [sending, setSending] = useState(false);
   const [log, setLog] = useState([]);
@@ -109,10 +112,10 @@ export default function RcsSend() {
           </section>
 
           <section className="bg-white rounded-lg shadow-sm p-5 flex flex-col">
-            <Field label="Personalization ($content)" hint="Match the content schema; numbers stay numbers">
+            <Field label="Message ($content)" hint="Picking a message also sets its send definition">
               <div className="flex flex-wrap gap-2 mb-2">
                 {Object.keys(PRESETS).map((name) => (
-                  <button key={name} type="button" onClick={() => { setPreset(name); setContentText(JSON.stringify(PRESETS[name], null, 2)); }}
+                  <button key={name} type="button" onClick={() => { setPreset(name); setSendDefinitionId(PRESETS[name].def); setContentText(JSON.stringify(PRESETS[name].content, null, 2)); }}
                     className={`text-xs px-2 py-1 rounded border ${preset === name ? 'bg-[#0078D2] text-white border-[#0078D2]' : 'bg-white text-slate-700 border-slate-300'}`}>
                     {name}
                   </button>
