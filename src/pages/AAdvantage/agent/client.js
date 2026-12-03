@@ -4,6 +4,7 @@
 // Switch with ?agent=agentforce on the URL, or REACT_APP_CONCIERGE_MODE=agentforce at build time.
 
 import { detectIntent, respond, confirm } from './engine';
+import { detectJourney, journeyRespond, SCRIPTED } from './journey';
 
 const mode = () => {
   const q = new URLSearchParams(window.location.search).get('agent');
@@ -37,12 +38,19 @@ const remote = async (body) => {
   return data.response;
 };
 
+// Hybrid routing: the demo storyline (value -> offers -> checkout) always renders locally with rich UI,
+// so the money moments never depend on a live LLM. Everything else goes to Agentforce when enabled.
 export const sendMessage = async (text, ctx, intentHint) => {
+  const scripted = SCRIPTED.includes(intentHint) ? intentHint : detectJourney(text);
+  if (scripted) {
+    await wait(250);
+    return { ...journeyRespond(scripted, ctx), source: 'scripted' };
+  }
   if (mode() === 'agentforce') {
-    return remote({ type: 'message', text, context: contextPayload(ctx) });
+    return { ...(await remote({ type: 'message', text, context: contextPayload(ctx) })), source: 'agentforce' };
   }
   await wait(250);
-  return respond(intentHint || detectIntent(text), ctx);
+  return { ...respond(intentHint || detectIntent(text), ctx), source: 'local' };
 };
 
 export const sendAction = async (action, ctx) => {
