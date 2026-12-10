@@ -13,6 +13,8 @@ const uuid = () =>
 // Demo order. Each preset carries its own send definition and $content fields (they match the CMS schema).
 // `images` are the same card with a different photo (each has its own send definition); `def` is the original image.
 const PRESET_LIST = [
+  { name: 'IROP · Flight delayed', def: '539Ho000000XZGB', images: { terminal: '539Ho000000XZGL', plane: '539Ho000000XZGQ' },
+    content: { firstName: 'Maya', flight: 'AA 2245', newDepartTime: '8:50 AM', oldDepartTime: '7:05 AM', destination: 'Austin', heldFlight: 'AA 1457', heldTime: '12:30 PM' } },
   { name: '1 · Welcome', def: '539Ho000000XZEU', images: { plane: '539Ho000000XZEt', austin: '539Ho000000XZEy' },
     content: { firstName: 'Maya', destination: 'Austin' } },
   { name: '2 · Day before', def: '539Ho000000XZEZ', images: { plane: '539Ho000000XZF3', sky: '539Ho000000XZF8' },
@@ -23,7 +25,7 @@ const PRESET_LIST = [
     content: { firstName: 'Maya', bonusPoints: '5,000', newTier: 'Platinum' } },
 ];
 const PRESETS = Object.fromEntries(PRESET_LIST.map((p) => [p.name, p]));
-const FIRST = PRESET_LIST[2].name;
+const FIRST = PRESET_LIST[0].name;
 
 const STORE = 'aa-rcs-send';
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
