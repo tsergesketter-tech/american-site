@@ -148,4 +148,4 @@ export const nextAgentKind = (text, thread) => {
 };
 
 // How long the concierge takes to answer, in ms. Long enough to feel like email, short enough to demo.
-export const REPLY_MS = { answer: 11000, link: 8000, decline: 6500, thanks: 6500, thanksEarly: 6500 };
+export const REPLY_MS = { answer: 7000, link: 6500, decline: 6000, thanks: 6000, thanksEarly: 6000 };
