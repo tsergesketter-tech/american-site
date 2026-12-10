@@ -687,6 +687,26 @@ app.get('/rebook', (req, res, next) => {
   res.redirect(302, `${process.env.SIMULATOR_URL.replace(/\/$/, '')}${qs ? `?${qs}` : ''}`);
 });
 
+// RCS buttons must be https, so /go/<path> hands off to the native AA Demo app's custom scheme:
+// /go/rebook?option=HELD -> aa-demo://rebook?trip=KXPQ7M&option=HELD (one query param on the card: the CMS escapes '&').
+app.get(/^\/go\/([A-Za-z0-9/_-]{1,80})$/, (req, res) => {
+  const path = req.params[0].replace(/\/+$/, '');
+  const q = new URLSearchParams();
+  for (const k of ['trip', 'option', 'goodwill']) {
+    const v = req.query[k];
+    if (typeof v === 'string' && /^[A-Za-z0-9_-]{1,20}$/.test(v)) q.set(k, v);
+  }
+  if (path === 'rebook' && !q.has('trip')) q.set('trip', 'KXPQ7M');
+  const target = `aa-demo://${path}${q.toString() ? `?${q}` : ''}`;
+  const attr = target.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  res.set('Cache-Control', 'no-store').type('html').send(`<!doctype html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Opening American</title>
+<style>body{font-family:-apple-system,system-ui,sans-serif;background:#0b1520;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;margin:0}
+a{display:inline-block;margin-top:16px;padding:14px 22px;border-radius:10px;background:#0078D2;color:#fff;text-decoration:none;font-weight:600}</style>
+</head><body><div><p>Opening the American app…</p><a href="${attr}">Open the app</a></div>
+<script>location.replace(${JSON.stringify(target)});</script></body></html>`);
+});
+
 // ============================================
 // Static Files & React App
 // ============================================
