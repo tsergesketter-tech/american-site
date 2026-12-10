@@ -86,7 +86,7 @@ export default function DelayTrigger({ ready, onTrigger, statusNote }) {
               <button type="button" className="dt-btn" disabled={!ready} onClick={trigger}>
                 Delay AA 2245 to 8:50 AM
               </button>
-              <p className="dt-cta-note">{ready ? 'This sends a real text to the demo phone.' : statusNote}</p>
+              {!ready && <p className="dt-cta-note">{statusNote}</p>}
             </div>
           ) : (
             <ol className="dt-steps">
