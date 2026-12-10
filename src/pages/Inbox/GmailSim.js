@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMember } from '../../context/MemberContext';
 import CardOfferEmail, { LinkCard } from './CardOfferEmail';
-import { SUBJECT, BRAND, AGENT, messageFor, nextAgentKind, REPLY_MS } from './emailAgent';
+import { SUBJECT, BRAND, AGENT, messageFor, offerMessage, nextAgentKind, REPLY_MS } from './emailAgent';
+
+const OFFER_ARRIVAL_MS = 3000; // concierge click on aa.com → email lands, like real delivery
 import * as G from './GmailIcons';
 import { TRIP } from '../AAdvantage/data';
 import './gmail.css';
@@ -499,20 +501,59 @@ const GmailSim = () => {
   }, []);
 
   const unread = OTHER_ROWS.filter((r) => r.unread).length + (inbox.thread.length && !inbox.read ? 1 : 0);
+  // Like a background Gmail tab: the title alternates with the new message for a few seconds.
+  const [flash, setFlash] = useState(null);
   useEffect(() => {
-    document.title = `Inbox (${unread}) - ${ctx.member.email} - Gmail`;
-  }, [unread, ctx.member.email]);
+    const base = `Inbox (${unread}) - ${ctx.member.email} - Gmail`;
+    document.title = base;
+    if (!flash) return undefined;
+    let n = 0;
+    const iv = setInterval(() => {
+      n += 1;
+      document.title = n % 2 ? `New message: ${SUBJECT}` : base;
+      if (n >= 6) { clearInterval(iv); document.title = base; setFlash(null); }
+    }, 1100);
+    return () => clearInterval(iv);
+  }, [unread, ctx.member.email, flash]);
 
-  // The card offer is the initial push: it's already waiting, unread, at the top of the inbox when Maya opens
-  // Gmail (after the aa.com chat, on a cold open, or after a reset). Replies continue in this thread.
+  // The card offer arrives when Maya asks for it in the aa.com concierge. With the inbox already open in
+  // another tab, MemberContext syncs `inbox.requested` across tabs and the email lands here a few seconds
+  // later, with a notification. Opened cold after the request, it's simply waiting in the inbox.
+  // /inbox?offer is the presenter fallback: deliver right away even if the chat step was skipped.
+  const forceOffer = useRef(new URLSearchParams(window.location.search).has('offer'));
+  const sawWaiting = useRef(!inbox.requested && !inbox.delivered);
+  const deliverOffer = (at) => setInbox((b) => (b.delivered ? b : {
+    ...b, requested: true, pending: null, delivered: true, read: false,
+    thread: [{ id: `offer-${at}`, kind: 'offer', from: 'brand', at, unread: true }],
+  }));
   useEffect(() => {
-    if (inbox.delivered) return;
-    if (!inbox.requested) requestCardEmail();
-    setView({ name: 'list' });
-    setExpanded({});
-    setDraft(null);
-    const at = Date.now() - 90000; // arrived a minute or two ago
-    setInbox((b) => (b.delivered ? b : { ...b, pending: null, delivered: true, read: false, thread: [{ id: `offer-${at}`, kind: 'offer', from: 'brand', at, unread: true }] }));
+    if (inbox.delivered) return undefined;
+    if (!inbox.requested && !forceOffer.current) {
+      // Waiting (first open, or after a reset in either tab): plain inbox.
+      sawWaiting.current = true;
+      setView({ name: 'list' });
+      setExpanded({});
+      setDraft(null);
+      setFresh(false);
+      return undefined;
+    }
+    if (!sawWaiting.current || forceOffer.current) {
+      forceOffer.current = false;
+      if (!inbox.requested) requestCardEmail();
+      setView({ name: 'list' });
+      deliverOffer(Date.now() - 60000); // arrived a minute ago
+      return undefined;
+    }
+    // Requested while this tab is open: arrive live.
+    const id = setTimeout(() => {
+      const at = Date.now();
+      deliverOffer(at);
+      setFresh(true);
+      setNotif({ id: at, from: BRAND.name, snippet: offerMessage(ctxRef.current).snippet });
+      setFlash(at);
+      timers.current.push(setTimeout(() => setNotif((x) => (x?.id === at ? null : x)), 9000));
+    }, OFFER_ARRIVAL_MS);
+    return () => clearTimeout(id);
   }, [inbox.delivered, inbox.requested, requestCardEmail, setInbox]);
 
   // Deliver whatever is pending once it's due.

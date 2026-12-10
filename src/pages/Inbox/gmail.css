@@ -407,3 +407,8 @@
 .aae-intro-sig { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 13px; color: #5f6368; }
 .aae-intro-sig b { display: block; color: #00467f; }
 .aae-intro-sig span { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-row.is-fresh, .gm-notif, .gm-mh.is-unread { animation: none; }
+  .gm-row.is-fresh { background: #e8f0fe; }
+}
