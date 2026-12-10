@@ -11,11 +11,16 @@ const uuid = () =>
   });
 
 // Demo order. Each preset carries its own send definition and $content fields (they match the CMS schema).
+// `images` are the same card with a different photo (each has its own send definition); `def` is the original image.
 const PRESET_LIST = [
-  { name: '1 · Welcome', def: '539Ho000000XZEU', content: { firstName: 'Maya', destination: 'Austin' } },
-  { name: '2 · Day before', def: '539Ho000000XZEZ', content: { firstName: 'Maya', destination: 'Austin', departTime: '7:05 AM' } },
-  { name: '3 · Connection at risk', def: '539Ho000000XZEP', content: { firstName: 'Maya', connectCity: 'Dallas/Fort Worth', newFlight: 'AA 1457', newDepartTime: '12:30 PM', seat: '12C' } },
-  { name: '4 · Recovery', def: '539Ho000000XZEe', content: { firstName: 'Maya', bonusPoints: '5,000', newTier: 'Platinum' } },
+  { name: '1 · Welcome', def: '539Ho000000XZEU', images: { plane: '539Ho000000XZEt', austin: '539Ho000000XZEy' },
+    content: { firstName: 'Maya', destination: 'Austin' } },
+  { name: '2 · Day before', def: '539Ho000000XZEZ', images: { plane: '539Ho000000XZF3', sky: '539Ho000000XZF8' },
+    content: { firstName: 'Maya', destination: 'Austin', departTime: '7:05 AM' } },
+  { name: '3 · Connection at risk', def: '539Ho000000XZEP', images: { terminal: '539Ho000000XZFD', walkway: '539Ho000000XZFI' },
+    content: { firstName: 'Maya', connectCity: 'Dallas/Fort Worth', newFlight: 'AA 1457', newDepartTime: '12:30 PM', seat: '12C' } },
+  { name: '4 · Recovery', def: '539Ho000000XZEe', images: { lounge: '539Ho000000XZFX', austin: '539Ho000000XZFc' },
+    content: { firstName: 'Maya', bonusPoints: '5,000', newTier: 'Platinum' } },
 ];
 const PRESETS = Object.fromEntries(PRESET_LIST.map((p) => [p.name, p]));
 const FIRST = PRESET_LIST[2].name;
@@ -121,6 +126,17 @@ export default function RcsSend() {
                   </button>
                 ))}
               </div>
+              {PRESETS[preset] && (
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <span className="text-xs text-slate-500">Image</span>
+                  {Object.entries({ original: PRESETS[preset].def, ...PRESETS[preset].images }).map(([label, def]) => (
+                    <button key={label} type="button" onClick={() => setSendDefinitionId(def)}
+                      className={`text-xs px-2 py-0.5 rounded-full border ${sendDefinitionId === def ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300'}`}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
               <textarea className="input font-mono text-xs h-44" value={contentText} onChange={(e) => setContentText(e.target.value)} />
               {contentError && <p className="text-xs text-red-700 mt-1">{contentError}</p>}
             </Field>
