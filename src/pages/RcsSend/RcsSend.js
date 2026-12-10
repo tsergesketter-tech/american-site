@@ -36,7 +36,7 @@ const blank = (v, stub) => (!v || v === stub ? '' : v);
 export default function RcsSend() {
   const [cfg, setCfg] = useState(null);
   const [demoKey, setDemoKey] = useState(saved.demoKey || '');
-  const [sendDefinitionId, setSendDefinitionId] = useState(saved.sendDefinitionId || '');
+  const [sendDefinitionId, setSendDefinitionId] = useState(PRESETS[FIRST].def) // always open on the highlighted preset;
   const [to, setTo] = useState(blank(saved.to, '+1'));
   const [individualId, setIndividualId] = useState(blank(saved.individualId, 'Individual__dlm/'));
   const [preset, setPreset] = useState(FIRST);
@@ -48,7 +48,6 @@ export default function RcsSend() {
   useEffect(() => {
     fetch('/api/rcs/config').then((r) => r.json()).then((c) => {
       setCfg(c);
-      if (!saved.sendDefinitionId && c.defaultDefinition) setSendDefinitionId(c.defaultDefinition);
     }).catch(() => setCfg({ configured: false, error: 'Server not reachable' }));
   }, []);
 
