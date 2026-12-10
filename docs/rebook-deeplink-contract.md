@@ -27,10 +27,10 @@ CORS is open. The response is the trip, with the requested option set as `propos
   "recordLocator": "KXPQ7M",
   "passenger": { "firstName": "Maya", "lastName": "Torres", "tier": "Gold", "awardMiles": 42600, "loyaltyPoints": 71500 },
   "disruption": { "reason": "Winter weather in Chicago", "count": 2, "summary": "AA 2245 is delayed again, now 8:50 AM…" },
-  "waiver": { "id": "W-1204", "event": "Winter weather, Chicago (ORD/MDW), Dec 3-5", "terms": "…" },
+  "waiver": { "id": "W-1204", "event": "Winter weather, Chicago (ORD/MDW), Dec 17-19", "terms": "…" },
   "paidSeat": { "seat": "8C", "cabin": "Main Cabin Extra", "flight": "AA 2318", "amount": 39 },
-  "upgrade": { "flight": "AA 2245", "seat": "3A", "cabin": "First", "amount": 265, "purchased": "Dec 2" },
-  "hotel": { "name": "Lady Bird Lake House", "area": "Downtown Austin", "checkIn": "Dec 4", "checkOut": "Dec 6", "confirmation": "HX7Q2L" },
+  "upgrade": { "flight": "AA 2245", "seat": "3A", "cabin": "First", "amount": 265, "purchased": "Dec 16" },
+  "hotel": { "name": "Lady Bird Lake House", "area": "Downtown Austin", "checkIn": "Dec 18", "checkOut": "Dec 20", "confirmation": "HX7Q2L" },
   "original": [ { "flight": "AA 2245", "from": "ORD", "to": "DFW", "depart": "7:05 AM", "arrive": "9:50 AM" }, … ],
   "options": [
     { "id": "NONSTOP", "title": "Nonstop", "arrive": "1:05 PM", "fareDifference": 0,

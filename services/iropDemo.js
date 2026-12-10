@@ -15,12 +15,12 @@ const TRIP = {
   },
   waiver: {
     id: 'W-1204',
-    event: 'Winter weather, Chicago (ORD/MDW), Dec 3-5',
-    terms: 'Change to any flight to the same destination through Dec 7 with no change fee or fare difference. Paid seats that cannot be honored are refunded.',
+    event: 'Winter weather, Chicago (ORD/MDW), Dec 17-19',
+    terms: 'Change to any flight to the same destination through Dec 21 with no change fee or fare difference. Paid seats that cannot be honored are refunded.',
   },
   paidSeat: { seat: '8C', cabin: 'Main Cabin Extra', flight: 'AA 2318', amount: 39 },
-  upgrade: { flight: 'AA 2245', seat: '3A', cabin: 'First', amount: 265, purchased: 'Dec 2' },
-  hotel: { name: 'Lady Bird Lake House', area: 'Downtown Austin', checkIn: 'Dec 4', checkOut: 'Dec 6', confirmation: 'HX7Q2L' },
+  upgrade: { flight: 'AA 2245', seat: '3A', cabin: 'First', amount: 265, purchased: 'Dec 16' },
+  hotel: { name: 'Lady Bird Lake House', area: 'Downtown Austin', checkIn: 'Dec 18', checkOut: 'Dec 20', confirmation: 'HX7Q2L' },
   original: [
     { flight: 'AA 2245', from: 'ORD', to: 'DFW', depart: '7:05 AM', arrive: '9:50 AM' },
     { flight: 'AA 2318', from: 'DFW', to: 'AUS', depart: '10:45 AM', arrive: '11:55 AM' },
@@ -30,7 +30,7 @@ const TRIP = {
       id: 'NONSTOP', title: 'Nonstop', arrive: '1:05 PM', fareDifference: 0,
       legs: [{ flight: 'AA 1820', from: 'ORD', to: 'AUS', depart: '10:15 AM', arrive: '1:05 PM', gate: 'K4' }],
       seat: '2A', cabin: 'First', seatOutcome: 'Your First upgrade moves to the nonstop (2A). Your $39 Main Cabin Extra seat on AA 2318 is refunded.',
-      seatRefund: 39, confirm: { newFlight: 'AA 1820', departTime: '10:15 AM', gate: 'K4', seat: '2A', calStart: '2026-12-04T16:15:00Z', calEnd: '2026-12-04T19:05:00Z' },
+      seatRefund: 39, confirm: { newFlight: 'AA 1820', departTime: '10:15 AM', gate: 'K4', seat: '2A', calStart: '2026-12-18T16:15:00Z', calEnd: '2026-12-18T19:05:00Z' },
     },
     {
       id: 'HELD', title: 'Held for you', arrive: '1:35 PM', fareDifference: 0,
@@ -39,7 +39,7 @@ const TRIP = {
         { flight: 'AA 1457', from: 'DFW', to: 'AUS', depart: '12:30 PM', arrive: '1:35 PM', gate: 'D18' },
       ],
       seat: '12C', cabin: 'Main Cabin Extra', seatOutcome: 'You keep First (3A) on AA 2245, and your Main Cabin Extra seat carries over (12C)',
-      seatRefund: 0, confirm: { newFlight: 'AA 1457', departTime: '12:30 PM', gate: 'D18', seat: '12C', calStart: '2026-12-04T18:30:00Z', calEnd: '2026-12-04T19:35:00Z' },
+      seatRefund: 0, confirm: { newFlight: 'AA 1457', departTime: '12:30 PM', gate: 'D18', seat: '12C', calStart: '2026-12-18T18:30:00Z', calEnd: '2026-12-18T19:35:00Z' },
     },
     {
       id: 'LATER', title: 'Later connection', arrive: '3:20 PM', fareDifference: 0,
@@ -48,12 +48,12 @@ const TRIP = {
         { flight: 'AA 3109', from: 'DFW', to: 'AUS', depart: '2:15 PM', arrive: '3:20 PM', gate: 'C21' },
       ],
       seat: '9C', cabin: 'Main Cabin Extra', seatOutcome: 'You keep First (3A) on AA 2245, and your Main Cabin Extra seat carries over (9C)',
-      seatRefund: 0, confirm: { newFlight: 'AA 3109', departTime: '2:15 PM', gate: 'C21', seat: '9C', calStart: '2026-12-04T20:15:00Z', calEnd: '2026-12-04T21:20:00Z' },
+      seatRefund: 0, confirm: { newFlight: 'AA 3109', departTime: '2:15 PM', gate: 'C21', seat: '9C', calStart: '2026-12-18T20:15:00Z', calEnd: '2026-12-18T21:20:00Z' },
     },
   ],
 };
 
-// REBOOK_CONFIRMED card, two photo variants. calStart/calEnd (UTC, Dec 4, Central time) fill its Add to calendar button.
+// REBOOK_CONFIRMED card, two photo variants. calStart/calEnd (UTC, Dec 18, Central time) fill its Add to calendar button.
 const CONFIRMED_DEFS = ['539Ho000000XZFN', '539Ho000000XZFS'];
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
