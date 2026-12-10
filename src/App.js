@@ -26,7 +26,7 @@ import GmailSim from './pages/Inbox/GmailSim';
 // The IROP demo is a full-bleed, phone-only stage, so it skips the site header/footer.
 const SiteChrome = ({ children }) => {
   const { pathname } = useLocation();
-  return pathname.startsWith('/irop-demo') || pathname.startsWith('/inbox') || pathname.startsWith('/rebook') ? null : children;
+  return pathname.startsWith('/irop-demo') || pathname.startsWith('/inbox') || pathname.startsWith('/rebook') || pathname.startsWith('/rcs-send') ? null : children;
 };
 
 function App() {

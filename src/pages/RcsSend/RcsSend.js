@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import DelayTrigger from './DelayTrigger';
 
 // Demo console for Marketing Cloud Direct Send (RCS).
 // The server adds the token; see services/directSendRcs.js.
@@ -85,14 +86,40 @@ export default function RcsSend() {
     }
   };
 
+  // Executive view: always the IROP card to the demo phone, regardless of what the console below is set to.
+  const triggerDelay = async () => {
+    const p = PRESETS[FIRST];
+    const id = uuid();
+    const at = new Date().toLocaleTimeString();
+    try {
+      const data = await post('/api/rcs/send', { sendDefinitionId: p.def, to: '', individualId: '', attributes: { $content: p.content }, messageId: id });
+      setLog((l) => [{ at, messageId: id, ...data }, ...l]);
+      const ok = data.response?.status === 'SUCCESS';
+      const why = data.response?.reason || data.response?.reasonCode || (Array.isArray(data.response) && data.response[0]?.message) || data.error || `HTTP ${data.status ?? data.proxyStatus}`;
+      return ok
+        ? { ok, text: 'Sent to Maya’s phone over RCS: the delay, the waiver, and a held flight, with one-tap options. Amy picks up from her first reply.' }
+        : { ok, text: `${why}. Open Behind the scenes below for the full response.` };
+    } catch (e) {
+      setLog((l) => [{ at, messageId: id, error: e.message }, ...l]);
+      return { ok: false, text: `${e.message}. Check the server and try again.` };
+    }
+  };
+
   const useDefault = !to && !individualId && Boolean(cfg?.defaultRecipient);
   const recipientOk = useDefault || (/^\+[1-9]\d{7,14}$/.test(to) && /^Individual__dlm\/.+/.test(individualId));
   const ready = cfg?.configured && /^539\w{12,15}$/.test(sendDefinitionId) && recipientOk && !contentError
     && (useDefault || !cfg?.keyRequired || demoKey);
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10">
-      <div className="max-w-5xl mx-auto px-4">
+    <div className="bg-slate-50">
+      <DelayTrigger
+        ready={Boolean(cfg?.configured && cfg?.defaultRecipient)}
+        onTrigger={triggerDelay}
+        statusNote={cfg == null ? 'Checking the messaging server…' : cfg.configured ? 'No demo phone is set on the server.' : (cfg.error || 'The server is missing Salesforce credentials.')}
+      />
+      <details className="dt-tech">
+      <summary>Behind the scenes: Marketing Cloud Direct Send console</summary>
+      <div className="max-w-5xl mx-auto px-4 pt-4">
         <div className="flex items-baseline justify-between mb-1">
           <h1 className="text-2xl font-semibold text-slate-900">RCS Direct Send</h1>
           <span className={`text-sm ${cfg?.configured ? 'text-green-700' : 'text-red-700'}`}>
@@ -166,6 +193,7 @@ export default function RcsSend() {
 
         <CreateDefinition post={post} onCreated={setSendDefinitionId} />
       </div>
+      </details>
       <style>{`.input{width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:8px 10px;font-size:14px}.input:focus{outline:2px solid #0078D2;outline-offset:-1px}`}</style>
     </div>
   );

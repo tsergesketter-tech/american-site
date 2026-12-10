@@ -13,7 +13,7 @@ const ConciergeEdge = () => {
   useEffect(() => {
     document.body.classList.toggle('cg-docked', panelOpen && !pathname.startsWith('/irop-demo') && !pathname.startsWith('/inbox'));
   }, [panelOpen, pathname]);
-  if (pathname.startsWith('/irop-demo') || pathname.startsWith('/rebook')) return null;
+  if (pathname.startsWith('/irop-demo') || pathname.startsWith('/rebook') || pathname.startsWith('/rcs-send')) return null;
   // Inside the Gmail simulator the concierge lives in the email thread; keep only the presenter reset.
   const inInbox = pathname.startsWith('/inbox');
   const onReset = () => {
