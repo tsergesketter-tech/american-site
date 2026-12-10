@@ -81,7 +81,13 @@ const ChatThread = ({ variant = 'panel', active = true }) => {
       case 'receipt': return <ReceiptCard key={o.id} offer={o} />;
       case 'upgrade': return <UpgradePass key={o.id} offer={o} onAccept={chat.acceptUpgrade} accepted={upgraded} />;
       case 'hotel': return <HotelOffer key={o.id} offer={o} onAccept={chat.acceptHotel} accepted={m.hotelBooked === o.stay.id} />;
-      case 'card': return <CardOffer key={o.id} offer={o} onSelect={() => chat.track('Concierge_Card_Click', { offerId: o.id })} />;
+      case 'card': return (
+        <CardOffer
+          key={o.id} offer={o} email={m.member.email} busy={chat.busy} emailed={m.inbox?.requested}
+          onEmail={() => chat.ask('Email me this offer', 'email')}
+          onSelect={() => chat.track('Concierge_Card_Click', { offerId: o.id, cta: 'apply' })}
+        />
+      );
       case 'benefits': return <BenefitsTable key={o.id} offer={o} />;
       case 'emailSent': return <EmailSent key={o.id} offer={o} />;
       default: return null;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fmt } from '../data';
-import { Plane, Check, Flightsymbol } from '../icons';
+import { Plane, Check, Flightsymbol, External } from '../icons';
 import CitiCardArt from '../../../components/CitiCardArt/CitiCardArt';
 
 // Upgrade offer styled as a boarding pass: the most characteristic object in an airline's world.
@@ -100,7 +100,13 @@ export const HotelOffer = ({ offer, onAccept, accepted }) => (
   </article>
 );
 
-export const CardOffer = ({ offer, onSelect }) => (
+const MailIcon = ({ className = 'w-5 h-5' }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5l8.5 6.5 8.5-6.5" /></svg>
+);
+
+// The concierge's main ask is "let me email this to you": the conversation continues in the inbox.
+// Applying on citi.com is still there, as the quieter option.
+export const CardOffer = ({ offer, onSelect, onEmail, emailed, busy, email }) => (
   <article className="cg-offer cg-enter p-4" aria-label="Credit card offer">
     <span className="aa-tag black text-[0.8rem]">NEW CARDMEMBER OFFER</span>
     <div className="mt-3 grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 items-center">
@@ -116,8 +122,28 @@ export const CardOffer = ({ offer, onSelect }) => (
       ))}
     </ul>
     <p className="mt-3 text-[0.8rem] text-[color:var(--aa-muted)]">After {offer.spend}. {offer.annualFee}. Terms apply.</p>
-    <a href={offer.applyUrl} target="_blank" rel="noreferrer" onClick={() => onSelect?.(offer)} className="aa-btn-outline w-full justify-center mt-3 !text-[1rem] !py-2">
-      See card details
+
+    {onEmail && (emailed ? (
+      <Link to="/inbox" className="aa-btn-outline w-full justify-center mt-4 !text-[1rem] !py-2">
+        <Check className="w-5 h-5" />Sent. Open inbox
+      </Link>
+    ) : (
+      <div className="mt-4">
+        <button type="button" className="aa-btn-solid w-full justify-center !text-[1rem] !py-2.5" disabled={busy} onClick={onEmail}>
+          <MailIcon />Email me this offer
+        </button>
+        <p className="mt-1.5 text-[0.8rem] text-[color:var(--aa-muted)] text-center">
+          With your numbers worked out{email ? `, to ${email}` : ''}. Reply with questions and I’ll answer there.
+        </p>
+      </div>
+    ))}
+    <a
+      href={offer.applyUrl} target="_blank" rel="noreferrer" onClick={() => onSelect?.(offer)}
+      className={onEmail
+        ? 'mt-3 flex items-center justify-center gap-1.5 text-[0.92rem] font-semibold text-[color:var(--aa-link)] hover:underline'
+        : 'aa-btn-outline w-full justify-center mt-3 !text-[1rem] !py-2'}
+    >
+      {onEmail ? 'Or apply now at citi.com' : 'See card details'}<External className="w-4 h-4" /><span className="sr-only"> (opens in a new tab)</span>
     </a>
   </article>
 );
@@ -127,7 +153,7 @@ export const EmailSent = ({ offer }) => (
   <article className="cg-offer cg-enter" aria-label="Email sent">
     <div className="flex items-start gap-3 p-4">
       <span className="w-9 h-9 rounded-full bg-[#eef6fc] text-[color:var(--aa-link)] flex items-center justify-center shrink-0" aria-hidden="true">
-        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5l8.5 6.5 8.5-6.5" /></svg>
+        <MailIcon />
       </span>
       <div className="min-w-0">
         <p className="text-[0.8rem] text-[color:var(--aa-muted)]">Email to {offer.to}</p>

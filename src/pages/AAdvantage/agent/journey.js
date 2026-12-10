@@ -182,8 +182,8 @@ export const journeyRespond = (intent, ctx) => {
       steps: ['Checking cards on file: no AAdvantage® card', 'Matching card offers to how you fly'],
       text: `${onTrack ? 'Good timing. ' : ''}Loyalty Points reset to zero on March 1. On an AAdvantage® card, every mile you earn also counts as a Loyalty Point, so dinners, gas and groceries keep working toward Platinum between trips.\n\nFor the way you fly, I’d start with this one:`,
       offers: [{ ...CARD_OFFER, kind: 'card', personalized: true }],
-      textAfter: 'Want me to email you the details so you can look them over later? Reply with any questions and I’ll answer there.',
-      chips: [chip('Yes, email me the details', 'email'), chip('What does Platinum get me?', 'benefits')],
+      textAfter: 'I can email it to you with your own numbers worked out, so you can look it over later. Reply with any questions and I’ll answer there.',
+      chips: [chip('What does Platinum get me?', 'benefits')],
       directives: { highlight: 'card-offer' },
     };
   }
