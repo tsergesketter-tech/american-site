@@ -29,11 +29,13 @@ CORS is open. The response is the trip, with the requested option set as `propos
   "disruption": { "reason": "Winter weather in Chicago", "count": 2, "summary": "AA 2245 is delayed again, now 8:50 AM…" },
   "waiver": { "id": "W-1204", "event": "Winter weather, Chicago (ORD/MDW), Dec 3-5", "terms": "…" },
   "paidSeat": { "seat": "8C", "cabin": "Main Cabin Extra", "flight": "AA 2318", "amount": 39 },
+  "upgrade": { "flight": "AA 2245", "seat": "3A", "cabin": "First", "amount": 265, "purchased": "Dec 2" },
+  "hotel": { "name": "Lady Bird Lake House", "area": "Downtown Austin", "checkIn": "Dec 4", "checkOut": "Dec 6", "confirmation": "HX7Q2L" },
   "original": [ { "flight": "AA 2245", "from": "ORD", "to": "DFW", "depart": "7:05 AM", "arrive": "9:50 AM" }, … ],
   "options": [
     { "id": "NONSTOP", "title": "Nonstop", "arrive": "1:05 PM", "fareDifference": 0,
       "legs": [ { "flight": "AA 1820", "from": "ORD", "to": "AUS", "depart": "10:15 AM", "arrive": "1:05 PM", "gate": "K4" } ],
-      "seat": "23E", "cabin": "Main Cabin", "seatOutcome": "No Main Cabin Extra left, so your $39 seat is refunded", "seatRefund": 39 },
+      "seat": "2A", "cabin": "First", "seatOutcome": "Your First upgrade moves to the nonstop (2A). Your $39 Main Cabin Extra seat on AA 2318 is refunded.", "seatRefund": 39 },
     { "id": "HELD", … }, { "id": "LATER", … }
   ],
   "proposedOptionId": "NONSTOP"
@@ -51,8 +53,8 @@ Request body:
 The server sends the **"You're on AA 1820"** RCS card to the demo phone. That card is how the change shows up back in the Messages thread. The response:
 
 ```json
-{ "status": "CONFIRMED", "recordLocator": "KXPQ7M", "optionId": "NONSTOP", "legs": [ … ], "seat": "23E",
-  "cabin": "Main Cabin", "seatRefund": 39, "fareDifference": 0, "waiverId": "W-1204", "messageSent": true }
+{ "status": "CONFIRMED", "recordLocator": "KXPQ7M", "optionId": "NONSTOP", "legs": [ … ], "seat": "2A",
+  "cabin": "First", "seatRefund": 39, "fareDifference": 0, "waiverId": "W-1204", "messageSent": true }
 ```
 
 Errors return 4xx or 5xx with `{ "error": "…" }`.
