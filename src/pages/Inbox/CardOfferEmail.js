@@ -111,7 +111,7 @@ const CardOfferEmail = ({ ctx, intro, onReply }) => {
         {/* miles math */}
         <div className="aae-table">
           <div className="aae-tr">
-            <span><b>Current AAdvantage<R /> miles</b> <small>as of 12/02/2026</small></span>
+            <span><b>Current AAdvantage<R /> miles</b> <small>as of 12/16/2026</small></span>
             <b className="tabular-nums">{fmt(m.miles)}</b>
           </div>
           <div className="aae-tr is-green is-rule">
