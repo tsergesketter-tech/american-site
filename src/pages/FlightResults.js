@@ -33,7 +33,7 @@ const FlightResults = () => {
   const navigate = useNavigate();
   const { searchParams } = useBooking();
 
-  const departISO = searchParams.departDate || '2026-12-04';
+  const departISO = searchParams.departDate || '2026-12-18';
   const departDt = fromISO(departISO);
   const [selectedDate, setSelectedDate] = useState(departISO);
   const [loading, setLoading] = useState(true);

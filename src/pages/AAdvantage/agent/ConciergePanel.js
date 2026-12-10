@@ -37,7 +37,7 @@ const ConciergePanel = () => {
           <Avatar lg />
           <div className="min-w-0 flex-1">
             <h2 className="text-[1.15rem] font-semibold text-[color:var(--aa-ink)] leading-tight">AAdvantage® Concierge</h2>
-            <p className="text-[0.85rem] text-[color:var(--aa-muted)]">Chicago to Austin, Fri, Dec 4 · KXPQ7M</p>
+            <p className="text-[0.85rem] text-[color:var(--aa-muted)]">Chicago to Austin, Fri, Dec 18 · KXPQ7M</p>
           </div>
           <button type="button" onClick={() => setPanelOpen(false)} className="w-9 h-9 -mr-2 flex items-center justify-center text-[color:var(--aa-link)] hover:bg-[#eef6fc] rounded" aria-label="Close concierge">
             <Close className="w-6 h-6" />

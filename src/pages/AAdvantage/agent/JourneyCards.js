@@ -146,7 +146,7 @@ export const CheckoutCard = ({ offer, onPay, onCancel, state, loyaltyPoints }) =
               {busy ? <><span className="sp-spin" aria-hidden="true" />Paying</> : `Pay $${fmt(total)}.00`}
             </button>
             {!busy && <button type="button" className="aa-link text-[0.88rem] font-semibold mt-2" onClick={onCancel}>Back to offers</button>}
-            <p className="mt-2 text-[0.78rem] text-[color:var(--aa-muted)]">Upgrade is refundable if your flight changes. Hotel cancels free until Dec 3, 6 PM CT.</p>
+            <p className="mt-2 text-[0.78rem] text-[color:var(--aa-muted)]">Upgrade is refundable if your flight changes. Hotel cancels free until Dec 17, 6 PM CT.</p>
           </>
         )}
       </div>
@@ -159,7 +159,7 @@ export const ReceiptCard = ({ offer }) => (
     <div className="cg-plat">
       <Flightsymbol className="w-10 h-10" tone="#c9d1d8" />
       <div>
-        <p className="text-[0.8rem] opacity-80">Projected status after Dec 4</p>
+        <p className="text-[0.8rem] opacity-80">Projected status after Dec 18</p>
         <p className="text-[1.15rem] font-semibold">AAdvantage Platinum®</p>
         <p className="text-[0.82rem] opacity-80 tabular-nums">{fmt(offer.lpAfter)} of 75,000 Loyalty Points</p>
       </div>
@@ -168,7 +168,7 @@ export const ReceiptCard = ({ offer }) => (
       {offer.items.map((i) => (
         <li key={i.key} className="flex items-start gap-2">
           <Check className="w-4 h-4 mt-0.5 text-[#1c6b33] shrink-0" />
-          <span>{i.key === 'hotel' ? `${i.stay.name}, Dec 4 – Dec 6. Confirmation HX7Q2L` : `First, seat 3A on AA 2245. Ticket stays on KXPQ7M`}</span>
+          <span>{i.key === 'hotel' ? `${i.stay.name}, Dec 18 – Dec 20. Confirmation HX7Q2L` : `First, seat 3A on AA 2245. Ticket stays on KXPQ7M`}</span>
         </li>
       ))}
       <li className="flex items-start gap-2 text-[color:var(--aa-muted)]">

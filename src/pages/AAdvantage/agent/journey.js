@@ -38,7 +38,7 @@ const MARGIN = { upgrade: 228, hotel: 64 };
 const hotelFor = (ctx) => {
   const stay = ctx.viewedStay || AUSTIN_STAYS[0];
   const total = stay.nightly * HOTEL_NIGHTS;
-  return { stay, total, lp: total * HOTEL_LP_PER_DOLLAR, fromSignal: Boolean(ctx.viewedStay), dates: 'Dec 4 – Dec 6' };
+  return { stay, total, lp: total * HOTEL_LP_PER_DOLLAR, fromSignal: Boolean(ctx.viewedStay), dates: 'Dec 18 – Dec 20' };
 };
 
 export const lineItems = (ctx) => {
@@ -49,7 +49,7 @@ export const lineItems = (ctx) => {
     upgrade: {
       key: 'upgrade', icon: 'seat',
       title: `First on ${seg.flight}, ORD to DFW`,
-      detail: `Fri, Dec 4, 7:05 AM. Seat ${seg.seat} to ${UPGRADE_OFFER.seat}`,
+      detail: `Fri, Dec 18, 7:05 AM. Seat ${seg.seat} to ${UPGRADE_OFFER.seat}`,
       price: UPGRADE_OFFER.price, lp: UPGRADE_OFFER.lp, margin: MARGIN.upgrade,
     },
     hotel: {
@@ -171,7 +171,7 @@ export const journeyRespond = (intent, ctx) => {
     const opts = buildOffers(ctx);
     const h = lineItems(ctx).hotel;
     return {
-      steps: ['Looking at your Dec 4 trip', h.fromSignal ? `Checking ${h.stay.name} for Dec 4 – Dec 6` : 'Checking hotels near your Austin arrival', `Pricing First on ${seg.flight}`],
+      steps: ['Looking at your Dec 18 trip', h.fromSignal ? `Checking ${h.stay.name} for Dec 18 – Dec 20` : 'Checking hotels near your Austin arrival', `Pricing First on ${seg.flight}`],
       text: h.fromSignal
         ? `Here are three, all on the trip you already booked. I started with ${h.stay.name}, the hotel you saved on the homepage, since you’ll need somewhere to stay in Austin anyway.`
         : 'Here are three, all on the trip you already booked. You usually book a hotel when you stay over, so I included one near your Austin arrival.',

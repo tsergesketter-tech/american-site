@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 
-// The demo story runs on Wed Dec 2, 2026. Everything "today" in the calendar keys off this one constant.
-export const DEMO_TODAY = '2026-12-02';
-export const DEFAULT_DEPART_DATE = '2026-12-04';
+// The demo story runs on Wed Dec 16, 2026. Everything "today" in the calendar keys off this one constant.
+export const DEMO_TODAY = '2026-12-16';
+export const DEFAULT_DEPART_DATE = '2026-12-18';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

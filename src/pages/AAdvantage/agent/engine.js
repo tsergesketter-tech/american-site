@@ -42,7 +42,7 @@ const hotelOffer = (ctx) => {
     kind: 'hotel',
     stay,
     nights: HOTEL_NIGHTS,
-    dates: 'Dec 4 – Dec 6',
+    dates: 'Dec 18 – Dec 20',
     total,
     lp: total * HOTEL_LP_PER_DOLLAR,
     fromSignal: Boolean(ctx.viewedStay),
@@ -72,7 +72,7 @@ export const respond = (intent, ctx) => {
       const hotel = hotelOffer(ctx);
       return {
         steps: [
-          `Checked trip KXPQ7M: ORD → DFW → AUS on Dec 4`,
+          `Checked trip KXPQ7M: ORD → DFW → AUS on Dec 18`,
           `Found ${fmt(gap)} Loyalty Points between you and Platinum`,
           `Priced First on AA 2245: ${up.seatsLeft} seats left`,
         ],
@@ -131,7 +131,7 @@ export const respond = (intent, ctx) => {
     case 'hotel': {
       const hotel = hotelOffer(ctx);
       return {
-        steps: ['Checked your Austin arrival: Dec 4, 11:55 AM'],
+        steps: ['Checked your Austin arrival: Dec 18, 11:55 AM'],
         text: hotel.fromSignal
           ? `${hotel.stay.name} is the one you looked at earlier. Booking 2 nights through AAdvantage Hotels℠ earns ${fmt(hotel.lp)} Loyalty Points.`
           : `Booking 2 nights in Austin through AAdvantage Hotels℠ earns ${fmt(hotel.lp)} Loyalty Points.`,
@@ -144,7 +144,7 @@ export const respond = (intent, ctx) => {
     default:
       return {
         steps: [],
-        text: 'I can help with your Dec 4 trip, your status and your offers.',
+        text: 'I can help with your Dec 18 trip, your status and your offers.',
         offers: [],
         chips: [
           chip('How do I hit Platinum on this trip?', 'platinum'),
@@ -170,7 +170,7 @@ export const confirm = (action, ctx) => {
   if (action === 'hotel') {
     return {
       steps: [],
-      text: `Booked. The Loyalty Points post after checkout on Dec 6. You’re now at ${fmt(ctx.loyaltyPoints)} projected.`,
+      text: `Booked. The Loyalty Points post after checkout on Dec 20. You’re now at ${fmt(ctx.loyaltyPoints)} projected.`,
       offers: [],
       chips: [chip('How do I hit Platinum on this trip?', 'platinum')],
       directives: { projection: null, highlight: 'status', celebrate: ctx.loyaltyPoints >= 75000 },

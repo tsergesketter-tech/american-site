@@ -17,7 +17,7 @@ export const BookingProvider = ({ children }) => {
     fromCity: 'Indianapolis',
     to: 'DFW',
     toCity: 'Dallas/Fort Worth',
-    departDate: '2026-12-04',
+    departDate: '2026-12-18',
     returnDate: null,
     passengers: 1,
     tripType: 'roundTrip',

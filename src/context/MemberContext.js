@@ -60,7 +60,12 @@ export const MemberProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage full or blocked */ }
+    try {
+      // Another tab may have delivered the email after this tab last synced; don't write a stale inbox over it.
+      const stored = JSON.parse(localStorage.getItem(KEY) || 'null');
+      const keepInbox = stored?.inbox?.delivered && !state.inbox.delivered && state.inbox.requested;
+      localStorage.setItem(KEY, JSON.stringify(keepInbox ? { ...state, inbox: stored.inbox } : state));
+    } catch { /* storage full or blocked */ }
   }, [state]);
 
   const addSignal = useCallback((signal) => {

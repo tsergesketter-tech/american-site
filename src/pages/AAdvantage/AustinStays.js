@@ -79,7 +79,7 @@ const AustinStays = () => {
           <h2 id="trip-h" className="text-[2rem] font-light text-[#00205b]">Your trip to {dest.toCity}</h2>
           <Link to="/aadvantage" className="text-base text-[#0078d2] hover:underline">View trip</Link>
         </div>
-        <p className="mt-2 text-base text-[#222]">Fri, Dec 4 – Sun, Dec 6 · {flights} · Trip {TRIP.locator}</p>
+        <p className="mt-2 text-base text-[#222]">Fri, Dec 18 – Sun, Dec 20 · {flights} · Trip {TRIP.locator}</p>
         <p className="mt-1 text-base text-[#5f6f7c]">Austin this weekend: mild, highs in the 60s</p>
 
         <div role="tablist" aria-label="Plan your Austin weekend" className="mt-8 flex gap-8 border-b border-[#d0dae0]">

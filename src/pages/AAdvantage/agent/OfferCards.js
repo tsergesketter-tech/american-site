@@ -13,7 +13,7 @@ export const UpgradePass = ({ offer, onAccept, accepted }) => {
     <article className="cg-pass cg-enter" aria-label={`First class upgrade offer, ${seg.flight}`}>
       <div className="cg-pass-top px-5 pt-4 pb-5">
         <div className="flex items-center justify-between text-[0.9rem] text-white/80">
-          <span>{seg.flight} · Fri, Dec 4</span>
+          <span>{seg.flight} · Fri, Dec 18</span>
           <span className="font-semibold text-white">First</span>
         </div>
         <div className="mt-3 flex items-end justify-between">
@@ -91,7 +91,7 @@ export const HotelOffer = ({ offer, onAccept, accepted }) => (
       <p className="text-[0.95rem]">{offer.dates} · {offer.nights} nights · ${fmt(offer.total)} total</p>
       <p className="mt-2"><span className="cg-lp">+{fmt(offer.lp)}</span> Loyalty Points</p>
       {accepted ? (
-        <p className="mt-3 flex items-center gap-2 font-semibold text-[#1c6b33]"><Check className="w-5 h-5" />Booked for Dec 4</p>
+        <p className="mt-3 flex items-center gap-2 font-semibold text-[#1c6b33]"><Check className="w-5 h-5" />Booked for Dec 18</p>
       ) : (
         <button type="button" className="aa-btn-outline w-full justify-center mt-3 !text-[1rem] !py-2" onClick={() => onAccept(offer)}>Book hotel</button>
       )}

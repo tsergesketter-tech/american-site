@@ -16,10 +16,10 @@ export const MAYA = {
   tier: 'AAdvantage Gold®',
   tierKey: 'gold',
   awardMiles: 42600,
-  milesExpire: 'Dec 2, 2028',
+  milesExpire: 'Dec 16, 2028',
   loyaltyPoints: 71500,
   qualificationEnds: 'Feb 28, 2027',
-  daysLeft: 88,
+  daysLeft: 74,
   email: 'maya.torres@example.com',
   phone: '(312) 555-0147',
   hasExecutiveCard: false,
@@ -28,7 +28,7 @@ export const MAYA = {
 export const TRIP = {
   locator: 'KXPQ7M',
   title: 'Chicago to Austin',
-  date: 'Fri, Dec 4, 2026',
+  date: 'Fri, Dec 18, 2026',
   countdown: 'Departs in 2 days',
   segments: [
     {
@@ -50,7 +50,7 @@ export const TRIP = {
       depart: '10:45 AM', arrive: '11:55 AM',
       duration: '1h 10m',
       aircraft: 'Airbus A321',
-      cabin: 'Main Cabin Extra', seat: '8C', // paid $39 on Dec 1 (matches the RCS/app trip)
+      cabin: 'Main Cabin Extra', seat: '8C', // paid $39 on Dec 15 (matches the RCS/app trip)
       upgradeList: 2, firstSeatsLeft: 5,
     },
   ],

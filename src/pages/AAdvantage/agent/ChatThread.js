@@ -46,7 +46,7 @@ const StatusMoment = ({ lp }) => (
     <div className="cg-plat">
       <Flightsymbol className="w-10 h-10" tone="#c9d1d8" />
       <div>
-        <p className="text-[0.8rem] opacity-80">Projected status after Dec 4</p>
+        <p className="text-[0.8rem] opacity-80">Projected status after Dec 18</p>
         <p className="text-[1.15rem] font-semibold">AAdvantage Platinum®</p>
         <p className="text-[0.82rem] opacity-80 tabular-nums">{fmt(lp)} of 75,000 Loyalty Points</p>
       </div>
