@@ -81,6 +81,26 @@ export const AUSTIN_STAYS = [
   },
 ];
 
+// Home trip module: things to do and food for the Austin weekend. Generic, factual descriptions only.
+const u = (id) => `https://images.unsplash.com/photo-${id}?w=900&h=600&fit=crop`;
+export const AUSTIN_THINGS = [
+  { id: 'barton-springs', name: 'Barton Springs Pool', detail: 'Spring-fed pool in Zilker Park, about 10 minutes from downtown.', link: 'Get directions', image: u('1576013551627-0cc20b96c2a7') },
+  { id: 'south-congress', name: 'South Congress shops', detail: 'Boutiques, vintage stores and murals just south of the river.', link: 'Explore the area', image: u('1441986300917-64674bd600d8') },
+  { id: 'red-river', name: 'Live music on Red River', detail: 'Small venues with bands most nights in the Red River Cultural District.', link: 'See what’s on', image: u('1470229722913-7c0e2dbbafd3') },
+];
+export const AUSTIN_FOOD = [
+  { id: 'east-side-bbq', name: 'Barbecue on the East Side', detail: 'Brisket and ribs, smoked low and slow. Go early on weekends.', link: 'Find barbecue', image: u('1529193591184-b1d58069ecdd') },
+  { id: 'soco-texmex', name: 'Tex-Mex on South Congress', detail: 'Enchiladas, queso and margaritas a short walk from the shops.', link: 'Find Tex-Mex', image: u('1565299585323-38d6b0865b47') },
+  { id: 'lake-tacos', name: 'Breakfast tacos near Lady Bird Lake', detail: 'Grab a few to go before a walk on the lakeside trail.', link: 'Find breakfast tacos', image: u('1551504734-5ee1c4a1479b') },
+];
+
+// Rough travel time from each stay to each saved interest. Deliberately vague, for one connecting line in the concierge.
+export const STAY_DISTANCES = {
+  'san-jacinto': { 'barton-springs': 'about 10 minutes', 'south-congress': 'a short walk', 'red-river': 'about 10 minutes', 'east-side-bbq': 'about 15 minutes', 'soco-texmex': 'a short walk', 'lake-tacos': 'about 5 minutes' },
+  'lady-bird': { 'barton-springs': 'about 10 minutes', 'south-congress': 'about 10 minutes', 'red-river': 'about 5 minutes', 'east-side-bbq': 'about 10 minutes', 'soco-texmex': 'about 10 minutes', 'lake-tacos': 'a short walk' },
+  'east-sixth': { 'barton-springs': 'about 15 minutes', 'south-congress': 'about 15 minutes', 'red-river': 'about 5 minutes', 'east-side-bbq': 'a short walk', 'soco-texmex': 'about 15 minutes', 'lake-tacos': 'about 10 minutes' },
+};
+
 export const AUSTIN_IMAGE = 'https://images.unsplash.com/photo-1531218150217-54595bc2b934?w=1200&h=700&fit=crop';
 
 export const ACTIVITY = [

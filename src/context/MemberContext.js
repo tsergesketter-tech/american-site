@@ -2,14 +2,14 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { MAYA, TRIP, AUSTIN_STAYS } from '../pages/AAdvantage/data';
 
 // Demo state for the signed-in member. Persists in localStorage so the story survives page loads.
-const KEY = 'aa-demo-member-v3'; // v3: balances and seats aligned with the RCS/app trip
+const KEY = 'aa-demo-member-v4'; // v4: home is personalized from the booked trip, not a search
 
 const initialState = () => ({
   loyaltyPoints: MAYA.loyaltyPoints,
   awardMiles: MAYA.awardMiles,
   segments: TRIP.segments.map((s) => ({ ...s })),
   hotelBooked: null,
-  signals: [], // { type: 'stay_viewed' | 'route_searched', id, label, at }
+  signals: [], // { type: 'stay_viewed' | 'interest_saved' | 'route_searched', id, label, at }
   conversation: [],
   // Email follow-up from the concierge (Gmail simulator at /inbox).
   inbox: { requested: false, delivered: false, thread: [], read: false },
@@ -98,14 +98,9 @@ export const MemberProvider = ({ children }) => {
     if (prompt) setPendingPrompt({ text: prompt, intent, id: Date.now() });
   }, [setPanelOpen]);
 
-  // Upstream signal: a search to Austin (or ?persona=maya for a quick demo start) personalizes the homepage.
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('persona') === 'maya') {
-      addSignal({ type: 'route_searched', id: 'ORD-AUS', label: 'Chicago to Austin, Dec 4' });
-    }
-  }, [addSignal]);
-
-  const personalized = state.signals.some((x) => x.type === 'route_searched' && x.id.endsWith('AUS'))
+  // The signed-in member already has trip KXPQ7M booked to Austin, so the homepage is personalized on
+  // arrival. No search is needed (?persona=maya is accepted but no longer required).
+  const personalized = state.segments.some((s) => s.to === 'AUS')
     || state.signals.some((x) => x.type === 'stay_viewed');
 
   const viewedStay = useMemo(() => {

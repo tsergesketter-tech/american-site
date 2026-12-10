@@ -6,7 +6,7 @@
 //   checkout member picked an option                    in-chat checkout card
 //   paid     checkout completed                         receipt + Platinum moment
 
-import { UPGRADE_OFFER, HOTEL_LP_PER_DOLLAR, HOTEL_NIGHTS, AUSTIN_STAYS, OFFLINE_SIGNALS, CARD_OFFER, fmt } from '../data';
+import { UPGRADE_OFFER, HOTEL_LP_PER_DOLLAR, HOTEL_NIGHTS, AUSTIN_STAYS, OFFLINE_SIGNALS, TRIP, STAY_DISTANCES, CARD_OFFER, fmt } from '../data';
 
 const PLATINUM = 75000;
 const habit = (key) => OFFLINE_SIGNALS.find((o) => o.key === key);
@@ -25,6 +25,7 @@ export const detectJourney = (text) => {
   if (/(value|worth).*(platinum)|platinum.*(worth|value)/.test(q)) return 'value';
   if (/(offer|option|way|recommend).*(without|don.?t|not).*(flight|fly)|no new flight|without (buying|booking) (a|another) flight/.test(q)) return 'offers';
   if (/recommend.*offer|offers? (for me|to get there)/.test(q)) return 'offers';
+  if (/(offer|deal|option|way)s?.*(get me|get there|platinum|status)|get me there/.test(q)) return 'offers';
   if (/(hit|reach|get to|make) platinum|show me how/.test(q)) return 'offers';
   if (/(e-?mail|send).*(me|detail|info|it|that)|yes.*e-?mail/.test(q)) return 'email';
   if (/(keep|requalif|hold on to).*(platinum|status)|next year|credit card|which card|citi/.test(q)) return 'keep';
@@ -43,6 +44,7 @@ const hotelFor = (ctx) => {
 export const lineItems = (ctx) => {
   const seg = ctx.segments.find((s) => s.id === UPGRADE_OFFER.segmentId);
   const h = hotelFor(ctx);
+  const near = h.fromSignal ? nearSaved(ctx, h.stay) : null;
   return {
     upgrade: {
       key: 'upgrade', icon: 'seat',
@@ -53,7 +55,7 @@ export const lineItems = (ctx) => {
     hotel: {
       key: 'hotel', icon: 'bed', stay: h.stay,
       title: `${h.stay.name}, ${HOTEL_NIGHTS} nights`,
-      detail: `${h.stay.area}, ${h.dates}`,
+      detail: `${h.stay.area}, ${h.dates}${near ? `. ${near.distance[0].toUpperCase()}${near.distance.slice(1)} from ${near.name}` : ''}`,
       price: h.total, lp: h.lp, margin: MARGIN.hotel, fromSignal: h.fromSignal,
     },
   };
@@ -81,10 +83,10 @@ export const buildOffers = (ctx) => {
 
 const signalsUsed = (ctx) => {
   const out = [];
-  const route = ctx.signals.find((s) => s.type === 'route_searched');
   const stay = ctx.signals.find((s) => s.type === 'stay_viewed');
-  if (stay) out.push(`You saved ${stay.label} on the homepage`);
-  if (route) out.push(`You searched ${route.label}`);
+  out.push(`You’re flying to Austin on ${TRIP.date.replace(/, \d{4}$/, '')} (${TRIP.locator})`);
+  if (stay) out.push(`You saved ${stay.label} on aa.com`);
+  ctx.signals.filter((s) => s.type === 'interest_saved').forEach((s) => out.push(`Saved: ${s.label}`));
   if (habit('hotel_habit')) out.push('You usually book a hotel on overnight trips');
   if (habit('upgrade_pref')) out.push('You request upgrades on most flights');
   out.push(`AA 2245 has ${ctx.segments[0].firstSeatsLeft} First seats left at this price`);
@@ -93,17 +95,24 @@ const signalsUsed = (ctx) => {
 };
 
 // ---- Personalized opener -------------------------------------------------------------
-// Blends on-site behavior (this browser: searches, saved hotels) with offline behavior from the
+// Blends the booked trip and on-site behavior (saved hotels) with offline behavior from the
 // unified profile (flight ops, contact center, email engagement) to pick what the agent leads with.
 export const contextSignals = (ctx) => {
-  const route = ctx.signals.find((s) => s.type === 'route_searched');
   const stay = ctx.signals.find((s) => s.type === 'stay_viewed');
   return [
-    stay && { channel: 'On site', source: 'aa.com homepage', label: `Saved ${stay.label}` },
-    route && { channel: 'On site', source: 'aa.com booking', label: `Searched ${route.label}` },
+    { channel: 'Account', source: 'aa.com trips', label: `Upcoming trip ${TRIP.locator}: ${TRIP.title}, ${TRIP.date.replace(/, \d{4}$/, '')}` },
+    stay && { channel: 'On site', source: 'aa.com', label: `Saved ${stay.label}` },
+    ...ctx.signals.filter((s) => s.type === 'interest_saved').map((s) => ({ channel: 'On site', source: 'aa.com', label: `Saved ${s.label}` })),
     ...OFFLINE_SIGNALS.map((o) => ({ channel: 'Offline', source: o.source, label: o.label })),
     { channel: 'Account', source: 'AAdvantage', label: `${fmt(Math.max(0, PLATINUM - ctx.loyaltyPoints))} Loyalty Points from Platinum, ${ctx.member.daysLeft} days left` },
   ].filter(Boolean);
+};
+
+// One connecting line between the saved hotel and the most recent saved interest, or null.
+const nearSaved = (ctx, stay) => {
+  if (!stay) return null;
+  const hit = ctx.signals.find((s) => s.type === 'interest_saved' && STAY_DISTANCES[stay.id]?.[s.id]);
+  return hit ? { name: hit.label, distance: STAY_DISTANCES[stay.id][hit.id] } : null;
 };
 
 export const openingTurn = (ctx) => {
@@ -119,8 +128,10 @@ export const openingTurn = (ctx) => {
     };
   }
   const hotel = stay ? `${stay.name}, the hotel you saved` : 'a hotel near your arrival';
+  const near = nearSaved(ctx, stay);
+  const link = near ? ` It’s ${near.distance} from ${near.name}, which you also saved.` : '';
   return {
-    text: `Hi ${name}. You’re headed to Austin on Friday, and you’re **${fmt(gap)} Loyalty Points from Platinum**. This trip can get you there without booking another flight.\n\nI put together a few options, like a First upgrade and ${hotel}. Want to take a look?`,
+    text: `Hi ${name}. You’re headed to Austin on Friday, and you’re **${fmt(gap)} Loyalty Points from Platinum**. This trip can get you there without booking another flight.\n\nI put together a few options, like a First upgrade and ${hotel}.${link} Want to take a look?`,
     chips: [chip('Show me my options', 'offers'), chip(VALUE_PROMPT, 'value'), chip('Keep Platinum next year', 'keep')],
     why: contextSignals(ctx),
     directives: {},

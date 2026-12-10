@@ -15,6 +15,7 @@ export const detectIntent = (text) => {
   if (/(hotel|stay|austin)/.test(q) && !/platinum/.test(q)) return 'hotel';
   if (/(platinum|status|loyalty point|lp|qualif|tier|gap|short)/.test(q)) return 'platinum';
   if (/(upgrade|first class|first)/.test(q)) return 'platinum';
+  if (/(offer|deal|promo|get me there|get there|reach|hit|close the gap|option|help me|what can i do|how can i)/.test(q)) return 'platinum';
   return 'fallback';
 };
 

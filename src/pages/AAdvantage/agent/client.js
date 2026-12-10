@@ -43,7 +43,8 @@ const remote = async (body) => {
 // Hybrid routing: the demo storyline (value -> offers -> checkout) always renders locally with rich UI,
 // so the money moments never depend on a live LLM. Everything else goes to Agentforce when enabled.
 export const sendMessage = async (text, ctx, intentHint) => {
-  const scripted = SCRIPTED[intentHint] || detectJourney(text);
+  // Typed questions the keyword engine reads as status or card questions also get the rich scripted turn.
+  const scripted = SCRIPTED[intentHint] || detectJourney(text) || (!intentHint && SCRIPTED[detectIntent(text)]);
   if (scripted) {
     await wait(250);
     return { ...journeyRespond(scripted, ctx), source: 'scripted' };

@@ -11,8 +11,8 @@ const BookingWidget = () => {
   const location = useLocation();
   const { updateSearchParams } = useBooking();
   const { addSignal, signals } = useMember();
-  // Prefill with the member's last search so the personalized homepage stays consistent.
-  const lastRoute = signals.find((x) => x.type === 'route_searched')?.id.split('-');
+  // Prefill with the member's last search, or her booked Chicago to Austin trip.
+  const lastRoute = signals.find((x) => x.type === 'route_searched')?.id.split('-') || ['ORD', 'AUS'];
 
   // Airport options for American Airlines
   const airports = [
