@@ -9,6 +9,7 @@
 import { UPGRADE_OFFER, HOTEL_LP_PER_DOLLAR, HOTEL_NIGHTS, AUSTIN_STAYS, OFFLINE_SIGNALS, CARD_OFFER, fmt } from '../data';
 
 const PLATINUM = 75000;
+const habit = (key) => OFFLINE_SIGNALS.find((o) => o.key === key);
 const chip = (label, intent) => ({ label, intent });
 
 export const VALUE_PROMPT = 'What’s the value in Platinum?';
@@ -76,7 +77,7 @@ export const buildOffers = (ctx) => {
   return [
     opt('bundle', [li.upgrade, li.hotel], {
       title: `First upgrade + ${li.hotel.stay.name}`,
-      note: li.hotel.fromSignal ? 'The hotel you saved, plus the seat' : 'Seat plus a hotel near your arrival',
+      note: li.hotel.fromSignal ? 'The hotel you saved, plus the seat' : habit('hotel_habit') ? 'You usually book a hotel on overnight trips' : 'Seat plus a hotel near your arrival',
       recommended: true,
     }),
     opt('upgrade', [li.upgrade], { title: 'First upgrade only', note: `${ctx.segments[0].firstSeatsLeft} First seats left on AA 2307` }),
@@ -90,6 +91,8 @@ const signalsUsed = (ctx) => {
   const stay = ctx.signals.find((s) => s.type === 'stay_viewed');
   if (stay) out.push(`You saved ${stay.label} on the homepage`);
   if (route) out.push(`You searched ${route.label}`);
+  if (habit('hotel_habit')) out.push('You usually book a hotel on overnight trips');
+  if (habit('upgrade_pref')) out.push('You request upgrades on most flights');
   out.push(`AA 2307 has ${ctx.segments[0].firstSeatsLeft} First seats left at this price`);
   out.push(`You’re ${fmt(Math.max(0, PLATINUM - ctx.loyaltyPoints))} Loyalty Points from Platinum with ${ctx.member.daysLeft} days left`);
   return out;
@@ -111,24 +114,20 @@ export const contextSignals = (ctx) => {
 
 export const openingTurn = (ctx) => {
   const gap = Math.max(0, PLATINUM - ctx.loyaltyPoints);
-  const seg = ctx.segments[0];
   const stay = ctx.viewedStay;
-  const missed = OFFLINE_SIGNALS.find((o) => o.key === 'missed_upgrade');
-  const called = OFFLINE_SIGNALS.find((o) => o.key === 'called_upgrade');
+  const name = ctx.member.firstName;
   if (gap === 0 || ctx.segments.some((s) => s.upgraded)) {
     return {
-      text: `Hi ${ctx.member.firstName}. You’re set for Platinum once Friday’s trip posts.${stay && ctx.hotelBooked !== stay.id ? ` Want me to hold ${stay.name} for Austin? It still earns Loyalty Points.` : ''}`,
+      text: `Hi ${name}. You’re set for Platinum once Friday’s trip posts.${stay && ctx.hotelBooked !== stay.id ? ` Want me to hold ${stay.name} for Austin? It still earns Loyalty Points.` : ''}`,
       chips: [chip('What else can I add to this trip?', 'hotel'), chip('Keep Platinum next year', 'keep')],
       why: contextSignals(ctx),
       directives: {},
     };
   }
-  const lead = missed
-    ? `Hi ${ctx.member.firstName}. Your upgrade didn’t clear on the flight home from Austin on Nov 18${called ? ', and I know you asked about Friday’s odds' : ''}. You’re #${seg.upgradeList} on the list for ${seg.flight} this time.`
-    : `Hi ${ctx.member.firstName}. You’re #${seg.upgradeList} on the upgrade list for ${seg.flight} on Friday.`;
+  const hotel = stay ? `${stay.name}, the hotel you saved` : 'a hotel near your arrival';
   return {
-    text: `${lead}\n\nYou’re only **${fmt(gap)} Loyalty Points from Platinum**, where upgrades clear 72 hours out instead of 24. Friday’s trip can get you there${stay ? `, and ${stay.name}, the hotel you saved, counts toward it` : ''}.`,
-    chips: [chip(VALUE_PROMPT, 'value'), chip(OFFERS_PROMPT, 'offers'), chip('Keep Platinum next year', 'keep')],
+    text: `Hi ${name}. You’re headed to Austin on Friday, and you’re **${fmt(gap)} Loyalty Points from Platinum**. This trip can get you there without booking another flight.\n\nI put together a few options, like a First upgrade and ${hotel}. Want to take a look?`,
+    chips: [chip('Show me my options', 'offers'), chip(VALUE_PROMPT, 'value'), chip('Keep Platinum next year', 'keep')],
     why: contextSignals(ctx),
     directives: {},
   };
@@ -143,7 +142,7 @@ export const journeyRespond = (intent, ctx) => {
     return {
       steps: ['Looking at your last 12 months of travel', `Checking the upgrade list on ${seg.flight}`],
       text: gap > 0
-        ? `For the way you fly, quite a bit. You’ve flown Chicago to Austin twice this month and your upgrade cleared on neither. On Friday you’re number ${seg.upgradeList} on the list for ${seg.flight}. As Platinum, upgrades start clearing 72 hours before departure instead of 24, so you’d usually be near the top of that list.\n\nHere’s roughly what it’s worth over a year of your travel:`
+        ? `For the way you fly, quite a bit. You’re on the Chicago to Austin route often, and you usually ask for an upgrade. As Platinum, upgrades start clearing 72 hours before departure instead of 24, so you’d usually be near the top of the list.\n\nHere’s roughly what it’s worth over a year of your travel:`
         : 'Here’s roughly what Platinum is worth over a year of your travel:',
       offers: [{ id: 'value-platinum', kind: 'value' }],
       textAfter: gap > 0
@@ -169,8 +168,8 @@ export const journeyRespond = (intent, ctx) => {
     return {
       steps: ['Looking at your Dec 4 trip', h.fromSignal ? `Checking ${h.stay.name} for Dec 4 – Dec 6` : 'Checking hotels near your Austin arrival', `Pricing First on ${seg.flight}`],
       text: h.fromSignal
-        ? `Yes. Here are three, all on the trip you already booked. I started with ${h.stay.name}, the hotel you saved on the homepage, since you’ll need somewhere to stay in Austin anyway.`
-        : 'Yes. Here are three, all on the trip you already booked.',
+        ? `Here are three, all on the trip you already booked. I started with ${h.stay.name}, the hotel you saved on the homepage, since you’ll need somewhere to stay in Austin anyway.`
+        : 'Here are three, all on the trip you already booked. You usually book a hotel when you stay over, so I included one near your Austin arrival.',
       offers: [{ id: 'paths', kind: 'paths', options: opts, why: signalsUsed(ctx) }],
       textAfter: `The bundle gets you there with ${fmt(opts[0].spare)} to spare, so a schedule change won’t leave you short. Either one on its own also works.`,
       chips: [chip('Can I use miles for the upgrade?', 'miles')],

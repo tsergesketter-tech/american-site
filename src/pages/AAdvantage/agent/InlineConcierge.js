@@ -86,8 +86,8 @@ const InlineConcierge = () => {
                 <>
                   <div className="ic-nudge-text"><Rich text={opener.text} /></div>
                   <div className="flex flex-wrap gap-2 mt-3">
-                    <button type="button" className="ic-reply is-primary" onClick={() => expand(onTrack ? ADD_PROMPT : 'Show me how', intent)}>
-                      {onTrack ? 'See what else earns' : 'Show me how'}
+                    <button type="button" className="ic-reply is-primary" onClick={() => expand(onTrack ? ADD_PROMPT : 'Show me my options', intent)}>
+                      {onTrack ? 'See what else earns' : 'Show me my options'}
                     </button>
                     {!onTrack && <button type="button" className="ic-reply" onClick={() => expand(VALUE_PROMPT, 'value')}>What’s Platinum worth?</button>}
                     <button type="button" className="ic-reply" onClick={() => expand()}>Open the chat</button>
