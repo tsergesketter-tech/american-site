@@ -126,6 +126,15 @@ export const UPGRADE_OFFER = {
   seat: '3A',
 };
 
+// Offline behavior from the unified customer profile (Data Cloud in production): channels the website
+// never sees. The concierge blends these with on-site signals to choose its opening message.
+export const OFFLINE_SIGNALS = [
+  { key: 'missed_upgrade', source: 'Flight operations', label: 'Upgrade didn’t clear on AUS to ORD, Nov 18 (was #4 on the list)' },
+  { key: 'called_upgrade', source: 'Contact center', label: 'Called reservations Nov 28 about upgrade odds for Friday' },
+  { key: 'email_open', source: 'Marketing Cloud email', label: 'Opened “Your path to Platinum” on Dec 1, didn’t click' },
+  { key: 'hotel_habit', source: 'AAdvantage Hotels', label: 'Booked a hotel on her last two overnight trips' },
+];
+
 export const HOTEL_LP_PER_DOLLAR = 10;
 export const HOTEL_NIGHTS = 2;
 

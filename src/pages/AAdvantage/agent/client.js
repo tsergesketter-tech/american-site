@@ -5,6 +5,7 @@
 
 import { detectIntent, respond, confirm } from './engine';
 import { detectJourney, journeyRespond, SCRIPTED } from './journey';
+import { OFFLINE_SIGNALS } from '../data';
 
 const mode = () => {
   const q = new URLSearchParams(window.location.search).get('agent');
@@ -22,6 +23,7 @@ const contextPayload = (ctx) => ({
   page: window.location.pathname,
   trip: { locator: 'KXPQ7M', segments: ctx.segments.map(({ id, flight, cabin, seat }) => ({ id, flight, cabin, seat })) },
   signals: ctx.signals.map(({ type, id, label }) => ({ type, id, label })),
+  offline: OFFLINE_SIGNALS.map(({ key, source, label }) => ({ key, source, label })),
 });
 
 let sessionId = null;
@@ -41,7 +43,7 @@ const remote = async (body) => {
 // Hybrid routing: the demo storyline (value -> offers -> checkout) always renders locally with rich UI,
 // so the money moments never depend on a live LLM. Everything else goes to Agentforce when enabled.
 export const sendMessage = async (text, ctx, intentHint) => {
-  const scripted = SCRIPTED.includes(intentHint) ? intentHint : detectJourney(text);
+  const scripted = SCRIPTED[intentHint] || detectJourney(text);
   if (scripted) {
     await wait(250);
     return { ...journeyRespond(scripted, ctx), source: 'scripted' };

@@ -2,7 +2,7 @@ import React from 'react';
 import { useMember } from '../../context/MemberContext';
 import { TRIP } from './data';
 import { Plane, Check } from './icons';
-import StatusPlanner from './StatusPlanner';
+import InlineConcierge from './agent/InlineConcierge';
 
 // Manage Trip summary with the embedded status planner underneath.
 const TripCard = () => {
@@ -60,7 +60,7 @@ const TripCard = () => {
         ))}
       </ol>
 
-      <StatusPlanner />
+      <InlineConcierge />
     </section>
   );
 };

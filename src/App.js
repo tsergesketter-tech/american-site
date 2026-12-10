@@ -19,6 +19,7 @@ import { MemberProvider } from './context/MemberContext';
 import AAdvantageAccount from './pages/AAdvantage/AAdvantageAccount';
 import AustinStays from './pages/AAdvantage/AustinStays';
 import ConciergeEdge from './pages/AAdvantage/ConciergeEdge';
+import { ChatProvider } from './pages/AAdvantage/agent/ChatProvider';
 
 // The IROP demo is a full-bleed, phone-only stage, so it skips the site header/footer.
 const SiteChrome = ({ children }) => {
@@ -30,6 +31,7 @@ function App() {
   return (
     <BookingProvider>
       <MemberProvider>
+      <ChatProvider>
       <Router>
         <div className="App">
           <SiteChrome><Header /></SiteChrome>
@@ -57,6 +59,7 @@ function App() {
           <ConciergeEdge />
         </div>
       </Router>
+      </ChatProvider>
       </MemberProvider>
     </BookingProvider>
   );

@@ -354,3 +354,64 @@
 @media (prefers-reduced-motion: reduce) {
   .aa-skel::after, .aa-reveal { animation: none; }
 }
+
+/* ---------------- Inline concierge (trip card) ---------------- */
+.ic { border-top: 1px solid var(--aa-line); padding: 1rem 1.5rem 1.25rem; background: #fff; scroll-margin-top: 1rem; }
+.ic-prompt, .ic-resume { display: flex; align-items: center; gap: .7rem; width: 100%; text-align: left; padding: .35rem 0; }
+.ic-prompt .cg-avatar { position: relative; }
+/* A soft ring on the avatar draws the eye without moving the layout. */
+.ic-prompt .cg-avatar::after {
+  content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--aa-link);
+  opacity: 0; animation: ic-ring 2.4s ease-out 1s 3;
+}
+@keyframes ic-ring { 0% { opacity: .55; transform: scale(.85); } 70%, 100% { opacity: 0; transform: scale(1.35); } }
+/* Light sweep across the prompt text, a few passes then it rests. */
+.ic-shine {
+  flex: 1; font-size: 1.1rem; font-weight: 600; color: var(--aa-link);
+  background: linear-gradient(100deg, var(--aa-link) 0 40%, #7cc4ff 50%, var(--aa-link) 60% 100%);
+  background-size: 250% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: ic-shine 2.4s ease-in-out .6s 4;
+}
+@keyframes ic-shine { to { background-position: -50% 0; } }
+.ic-prompt:hover .ic-shine { text-decoration: underline; }
+
+.ic-nudge {
+  position: relative; margin: .6rem 0 0 2.4rem; max-width: 620px;
+  background: #fff; border: 1px solid var(--aa-line); border-radius: 4px 14px 14px 14px;
+  box-shadow: 0 6px 22px rgba(19, 28, 36, .12); padding: .8rem 2.4rem .9rem 1rem;
+  animation: ic-pop 320ms cubic-bezier(.2,.9,.3,1.2) both;
+}
+.ic-nudge::before {
+  content: ''; position: absolute; top: -7px; left: 14px; width: 12px; height: 12px; background: #fff;
+  border-left: 1px solid var(--aa-line); border-top: 1px solid var(--aa-line); transform: rotate(45deg);
+}
+@keyframes ic-pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+.ic-nudge-text { font-size: .98rem; line-height: 1.5; color: var(--aa-body); }
+.ic-x { position: absolute; top: .45rem; right: .45rem; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--aa-muted); }
+.ic-x:hover { background: #eef2f6; color: var(--aa-ink); }
+.ic-reply { font-size: .9rem; font-weight: 600; border: 1.5px solid var(--aa-link); color: var(--aa-link); border-radius: 16px; padding: .3rem .85rem; background: #fff; }
+.ic-reply.is-primary { background: var(--aa-link); color: #fff; }
+.ic-reply:hover { text-decoration: underline; }
+
+.ic.is-open { padding: 0; }
+.ic-thread { display: flex; flex-direction: column; }
+.ic-head { display: flex; align-items: center; gap: .65rem; padding: .75rem 1.25rem; border-bottom: 1px solid var(--aa-line); }
+.ic-collapse { display: inline-flex; align-items: center; gap: .25rem; font-size: .88rem; font-weight: 600; color: var(--aa-link); padding: .3rem .5rem; border-radius: 4px; }
+.ic-collapse:hover { background: #eef6fc; }
+.cg-chat.is-inline { flex: none; max-height: min(620px, 70vh); overflow-y: auto; padding: 1.1rem 1.25rem 1.25rem; }
+.cg-chat.is-inline .cg-stack { max-width: 640px; }
+.cg-chat.is-inline .cg-msg.is-you .cg-bubble { max-width: min(82%, 480px); }
+.cg-chat.is-inline .cg-suggest { align-items: flex-end; }
+.cg-composer.is-inline { padding: .75rem 1.25rem; }
+.cg-composer.is-panel { padding: .75rem 1rem .5rem; border-bottom: 0; }
+.cg-src { display: inline-block; margin-left: .4rem; font-size: .72rem; font-weight: 600; color: #1c3b5a; background: #e3eefa; padding: 0 .4rem; border-radius: 3px; }
+.cg-src.is-off { color: #5a3b00; background: #fff1d6; }
+@media (max-width: 640px) {
+  .ic { padding: .9rem 1rem 1rem; }
+  .ic-nudge { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ic-prompt .cg-avatar::after, .ic-shine, .ic-nudge { animation: none; }
+  .ic-shine { -webkit-text-fill-color: var(--aa-link); background: none; }
+}

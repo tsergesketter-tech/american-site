@@ -6,20 +6,23 @@
 //   checkout member picked an option                    in-chat checkout card
 //   paid     checkout completed                         receipt + Platinum moment
 
-import { UPGRADE_OFFER, HOTEL_LP_PER_DOLLAR, HOTEL_NIGHTS, AUSTIN_STAYS, fmt } from '../data';
+import { UPGRADE_OFFER, HOTEL_LP_PER_DOLLAR, HOTEL_NIGHTS, AUSTIN_STAYS, OFFLINE_SIGNALS, fmt } from '../data';
 
 const PLATINUM = 75000;
 const chip = (label, intent) => ({ label, intent });
 
 export const VALUE_PROMPT = 'What’s the value in Platinum?';
 export const OFFERS_PROMPT = 'What are some recommended offers for me to get there that don’t require me to buy a new flight?';
-export const SCRIPTED = ['value', 'offers'];
+export const PLATINUM_PROMPT = 'How do I hit Platinum on this trip?';
+// Intents that always render locally. "platinum" is the trip-card question; it lands on the offers turn.
+export const SCRIPTED = { value: 'value', offers: 'offers', platinum: 'offers' };
 
 export const detectJourney = (text) => {
   const q = text.toLowerCase();
   if (/(value|worth).*(platinum)|platinum.*(worth|value)/.test(q)) return 'value';
   if (/(offer|option|way|recommend).*(without|don.?t|not).*(flight|fly)|no new flight|without (buying|booking) (a|another) flight/.test(q)) return 'offers';
   if (/recommend.*offer|offers? (for me|to get there)/.test(q)) return 'offers';
+  if (/(hit|reach|get to|make) platinum|show me how/.test(q)) return 'offers';
   return null;
 };
 
@@ -88,6 +91,45 @@ const signalsUsed = (ctx) => {
   return out;
 };
 
+// ---- Personalized opener -------------------------------------------------------------
+// Blends on-site behavior (this browser: searches, saved hotels) with offline behavior from the
+// unified profile (flight ops, contact center, email engagement) to pick what the agent leads with.
+export const contextSignals = (ctx) => {
+  const route = ctx.signals.find((s) => s.type === 'route_searched');
+  const stay = ctx.signals.find((s) => s.type === 'stay_viewed');
+  return [
+    stay && { channel: 'On site', source: 'aa.com homepage', label: `Saved ${stay.label}` },
+    route && { channel: 'On site', source: 'aa.com booking', label: `Searched ${route.label}` },
+    ...OFFLINE_SIGNALS.map((o) => ({ channel: 'Offline', source: o.source, label: o.label })),
+    { channel: 'Account', source: 'AAdvantage', label: `${fmt(Math.max(0, PLATINUM - ctx.loyaltyPoints))} Loyalty Points from Platinum, ${ctx.member.daysLeft} days left` },
+  ].filter(Boolean);
+};
+
+export const openingTurn = (ctx) => {
+  const gap = Math.max(0, PLATINUM - ctx.loyaltyPoints);
+  const seg = ctx.segments[0];
+  const stay = ctx.viewedStay;
+  const missed = OFFLINE_SIGNALS.find((o) => o.key === 'missed_upgrade');
+  const called = OFFLINE_SIGNALS.find((o) => o.key === 'called_upgrade');
+  if (gap === 0 || ctx.segments.some((s) => s.upgraded)) {
+    return {
+      text: `Hi ${ctx.member.firstName}. You’re set for Platinum once Friday’s trip posts.${stay && ctx.hotelBooked !== stay.id ? ` Want me to hold ${stay.name} for Austin? It still earns Loyalty Points.` : ''}`,
+      chips: [chip('What else can I add to this trip?', 'hotel'), chip('Keep Platinum next year', 'keep')],
+      why: contextSignals(ctx),
+      directives: {},
+    };
+  }
+  const lead = missed
+    ? `Hi ${ctx.member.firstName}. Your upgrade didn’t clear on the flight home from Austin on Nov 18${called ? ', and I know you asked about Friday’s odds' : ''}. You’re #${seg.upgradeList} on the list for ${seg.flight} this time.`
+    : `Hi ${ctx.member.firstName}. You’re #${seg.upgradeList} on the upgrade list for ${seg.flight} on Friday.`;
+  return {
+    text: `${lead}\n\nYou’re only **${fmt(gap)} Loyalty Points from Platinum**, where upgrades clear 72 hours out instead of 24. Friday’s trip can get you there${stay ? `, and ${stay.name}, the hotel you saved, counts toward it` : ''}.`,
+    chips: [chip(VALUE_PROMPT, 'value'), chip(OFFERS_PROMPT, 'offers'), chip('Keep Platinum next year', 'keep')],
+    why: contextSignals(ctx),
+    directives: {},
+  };
+};
+
 export const journeyRespond = (intent, ctx) => {
   const gap = Math.max(0, PLATINUM - ctx.loyaltyPoints);
   const upgraded = ctx.segments.some((s) => s.upgraded);
@@ -97,7 +139,7 @@ export const journeyRespond = (intent, ctx) => {
     return {
       steps: ['Looking at your last 12 months of travel', `Checking the upgrade list on ${seg.flight}`],
       text: gap > 0
-        ? `For the way you fly, quite a bit. You’ve flown Chicago to Austin twice this month, and on Friday you’re number ${seg.upgradeList} on the upgrade list for ${seg.flight}. As Platinum, upgrades start clearing 72 hours before departure instead of 24, so you’d usually be near the top of that list.\n\nHere’s roughly what it’s worth over a year of your travel:`
+        ? `For the way you fly, quite a bit. You’ve flown Chicago to Austin twice this month and your upgrade cleared on neither. On Friday you’re number ${seg.upgradeList} on the list for ${seg.flight}. As Platinum, upgrades start clearing 72 hours before departure instead of 24, so you’d usually be near the top of that list.\n\nHere’s roughly what it’s worth over a year of your travel:`
         : 'Here’s roughly what Platinum is worth over a year of your travel:',
       offers: [{ id: 'value-platinum', kind: 'value' }],
       textAfter: gap > 0

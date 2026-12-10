@@ -82,9 +82,9 @@ export const MemberProvider = ({ children }) => {
     setPageFocus({ projection: null, highlight: null, paths: false });
   }, []);
 
-  const openConcierge = useCallback((prompt) => {
+  const openConcierge = useCallback((prompt, intent) => {
     setPanelOpen(true);
-    if (prompt) setPendingPrompt({ text: prompt, id: Date.now() });
+    if (prompt) setPendingPrompt({ text: prompt, intent, id: Date.now() });
   }, [setPanelOpen]);
 
   // Upstream signal: a search to Austin (or ?persona=maya for a quick demo start) personalizes the homepage.
