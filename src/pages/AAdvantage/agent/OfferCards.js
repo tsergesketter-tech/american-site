@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { fmt } from '../data';
 import { Plane, Check, Flightsymbol, External } from '../icons';
 import CitiCardArt from '../../../components/CitiCardArt/CitiCardArt';
@@ -124,9 +123,9 @@ export const CardOffer = ({ offer, onSelect, onEmail, emailed, busy, email }) =>
     <p className="mt-3 text-[0.8rem] text-[color:var(--aa-muted)]">After {offer.spend}. {offer.annualFee}. Terms apply.</p>
 
     {onEmail && (emailed ? (
-      <Link to="/inbox" className="aa-btn-outline w-full justify-center mt-4 !text-[1rem] !py-2">
-        <Check className="w-5 h-5" />Sent. Open inbox
-      </Link>
+      <p className="mt-4 flex items-center justify-center gap-1.5 text-[1rem] font-semibold text-[#1c6b33]" role="status">
+        <Check className="w-5 h-5" />Sent{email ? ` to ${email}` : ''}
+      </p>
     ) : (
       <div className="mt-4">
         <button type="button" className="aa-btn-solid w-full justify-center !text-[1rem] !py-2.5" disabled={busy} onClick={onEmail}>
@@ -161,9 +160,6 @@ export const EmailSent = ({ offer }) => (
         <p className="mt-1 flex items-center gap-1.5 text-[0.85rem] text-[#1c6b33]"><Check className="w-4 h-4" />Delivered</p>
       </div>
     </div>
-    <Link to="/inbox" className="block border-t border-[color:var(--aa-line)] px-4 py-2.5 text-[0.92rem] font-semibold text-[color:var(--aa-link)] hover:bg-[#f5f9fd]">
-      Open inbox
-    </Link>
   </article>
 );
 

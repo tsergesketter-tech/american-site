@@ -49,6 +49,16 @@ export const MemberProvider = ({ children }) => {
   }, []);
   const [pendingPrompt, setPendingPrompt] = useState(null);
 
+  // Keep tabs in sync: the inbox in one tab sees the concierge's "Email me this offer" from another, live.
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key !== KEY || !e.newValue) return;
+      try { setState({ ...initialState(), ...JSON.parse(e.newValue) }); } catch { /* ignore bad JSON */ }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage full or blocked */ }
   }, [state]);
