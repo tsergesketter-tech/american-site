@@ -28,7 +28,7 @@ const TRIP = {
       id: 'NONSTOP', title: 'Nonstop', arrive: '1:05 PM', fareDifference: 0,
       legs: [{ flight: 'AA 1820', from: 'ORD', to: 'AUS', depart: '10:15 AM', arrive: '1:05 PM', gate: 'K4' }],
       seat: '23E', cabin: 'Main Cabin', seatOutcome: 'No Main Cabin Extra left, so your $39 seat is refunded',
-      seatRefund: 39, confirm: { newFlight: 'AA 1820', departTime: '10:15 AM', gate: 'K4', seat: '23E' },
+      seatRefund: 39, confirm: { newFlight: 'AA 1820', departTime: '10:15 AM', gate: 'K4', seat: '23E', calStart: '2026-12-04T16:15:00Z', calEnd: '2026-12-04T19:05:00Z' },
     },
     {
       id: 'HELD', title: 'Held for you', arrive: '1:35 PM', fareDifference: 0,
@@ -37,7 +37,7 @@ const TRIP = {
         { flight: 'AA 1457', from: 'DFW', to: 'AUS', depart: '12:30 PM', arrive: '1:35 PM', gate: 'D18' },
       ],
       seat: '12C', cabin: 'Main Cabin Extra', seatOutcome: 'Your Main Cabin Extra seat carries over',
-      seatRefund: 0, confirm: { newFlight: 'AA 1457', departTime: '12:30 PM', gate: 'D18', seat: '12C' },
+      seatRefund: 0, confirm: { newFlight: 'AA 1457', departTime: '12:30 PM', gate: 'D18', seat: '12C', calStart: '2026-12-04T18:30:00Z', calEnd: '2026-12-04T19:35:00Z' },
     },
     {
       id: 'LATER', title: 'Later connection', arrive: '3:20 PM', fareDifference: 0,
@@ -46,12 +46,12 @@ const TRIP = {
         { flight: 'AA 3109', from: 'DFW', to: 'AUS', depart: '2:15 PM', arrive: '3:20 PM', gate: 'C21' },
       ],
       seat: '9C', cabin: 'Main Cabin Extra', seatOutcome: 'Your Main Cabin Extra seat carries over',
-      seatRefund: 0, confirm: { newFlight: 'AA 3109', departTime: '2:15 PM', gate: 'C21', seat: '9C' },
+      seatRefund: 0, confirm: { newFlight: 'AA 3109', departTime: '2:15 PM', gate: 'C21', seat: '9C', calStart: '2026-12-04T20:15:00Z', calEnd: '2026-12-04T21:20:00Z' },
     },
   ],
 };
 
-// REBOOK_CONFIRMED card, two photo variants.
+// REBOOK_CONFIRMED card, two photo variants. calStart/calEnd (UTC, Dec 4, Central time) fill its Add to calendar button.
 const CONFIRMED_DEFS = ['539Ho000000XZFN', '539Ho000000XZFS'];
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
