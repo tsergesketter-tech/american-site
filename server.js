@@ -13,6 +13,7 @@ const salesforcePubSub = require('./services/salesforcePubSub');
 const eventLogger = require('./services/eventLogger');
 const agentforceConcierge = require('./services/agentforceConcierge');
 const directSendRcs = require('./services/directSendRcs');
+const iropDemo = require('./services/iropDemo');
 
 const app = express();
 
@@ -649,6 +650,41 @@ app.post('/api/rcs/send-definition', async (req, res) => {
     console.error('[DirectSend RCS]', error.message);
     res.status(error.status || 502).json({ error: error.message });
   }
+});
+
+// ============================================
+// IROP rebook deep link (RCS card -> /rebook -> confirm card back in the thread)
+// ============================================
+
+// The simulator app may run on another origin.
+app.use('/api/rebook', (req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Headers', 'Content-Type');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
+  next();
+});
+
+app.get('/api/rebook/trip', (req, res) => {
+  res.json(iropDemo.trip(req.query.option));
+});
+
+app.post('/api/rebook/confirm', async (req, res) => {
+  try {
+    const result = await iropDemo.confirm(req.body || {});
+    console.log('[Rebook] confirmed', result.optionId, 'card sent:', result.messageSent);
+    res.json(result);
+  } catch (error) {
+    console.error('[Rebook]', error.message);
+    res.status(error.status || 502).json({ error: error.message });
+  }
+});
+
+// The RCS card always links here. If the simulator app is deployed, hand the link over to it.
+app.get('/rebook', (req, res, next) => {
+  if (!process.env.SIMULATOR_URL) return next();
+  const qs = new URLSearchParams(req.query).toString();
+  res.redirect(302, `${process.env.SIMULATOR_URL.replace(/\/$/, '')}${qs ? `?${qs}` : ''}`);
 });
 
 // ============================================

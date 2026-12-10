@@ -15,6 +15,7 @@ import AAdvantageBusinessCard from './pages/CreditCards/AAdvantageBusinessCard';
 import Promotions from './pages/Promotions/Promotions';
 import IropDemo from './pages/IropDemo/IropDemo';
 import RcsSend from './pages/RcsSend/RcsSend';
+import Rebook from './pages/Rebook/Rebook';
 import { MemberProvider } from './context/MemberContext';
 import AAdvantageAccount from './pages/AAdvantage/AAdvantageAccount';
 import AustinStays from './pages/AAdvantage/AustinStays';
@@ -25,7 +26,7 @@ import GmailSim from './pages/Inbox/GmailSim';
 // The IROP demo is a full-bleed, phone-only stage, so it skips the site header/footer.
 const SiteChrome = ({ children }) => {
   const { pathname } = useLocation();
-  return pathname.startsWith('/irop-demo') || pathname.startsWith('/inbox') ? null : children;
+  return pathname.startsWith('/irop-demo') || pathname.startsWith('/inbox') || pathname.startsWith('/rebook') ? null : children;
 };
 
 function App() {
@@ -54,6 +55,7 @@ function App() {
             <Route path="/promotions" element={<Promotions />} />
             <Route path="/irop-demo" element={<IropDemo />} />
             <Route path="/rcs-send" element={<RcsSend />} />
+            <Route path="/rebook" element={<Rebook />} />
             <Route path="/aadvantage" element={<AAdvantageAccount />} />
             <Route path="/inbox" element={<GmailSim />} />
           </Routes>
