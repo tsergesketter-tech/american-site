@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMember } from '../../context/MemberContext';
 import CardOfferEmail, { LinkCard } from './CardOfferEmail';
-import { SUBJECT, BRAND, AGENT, messageFor, nextAgentKind, REPLY_MS, ARRIVAL_MS } from './emailAgent';
+import { SUBJECT, BRAND, AGENT, messageFor, nextAgentKind, REPLY_MS } from './emailAgent';
 import * as G from './GmailIcons';
 import { TRIP } from '../AAdvantage/data';
 import './gmail.css';
@@ -447,7 +447,7 @@ const Notification = ({ note, onOpen, onClose }) => (
 const GmailSim = () => {
   const ctx = useMember();
   const { inbox, setInbox, requestCardEmail } = ctx;
-  const [view, setView] = useState({ name: 'list' });
+  const [view, setView] = useState({ name: 'thread' });
   const [expanded, setExpanded] = useState({});
   const [draft, setDraft] = useState(null);
   const [toast, setToast] = useState(null);
@@ -482,15 +482,17 @@ const GmailSim = () => {
     document.title = `Inbox (${unread}) - ${ctx.member.email} - Gmail`;
   }, [unread, ctx.member.email]);
 
-  // Arriving from the aa.com chat, a cold open, or a reset: queue the marketing email.
+  // The card offer is the initial push: it's already in the inbox when Maya opens Gmail (after the aa.com
+  // chat, on a cold open, or after a reset), and the page lands on it. Replies continue in this thread.
   useEffect(() => {
-    if (inbox.delivered || inbox.pending) return;
+    if (inbox.delivered) return;
     if (!inbox.requested) requestCardEmail();
-    setView({ name: 'list' });
+    setView({ name: 'thread' });
     setExpanded({});
     setDraft(null);
-    setInbox((b) => (b.delivered || b.pending ? b : { ...b, pending: { kind: 'offer', due: Date.now() + ARRIVAL_MS } }));
-  }, [inbox.delivered, inbox.pending, inbox.requested, requestCardEmail, setInbox]);
+    const at = Date.now() - 2 * 60000; // arrived a couple of minutes ago
+    setInbox((b) => (b.delivered ? b : { ...b, pending: null, delivered: true, read: true, thread: [{ id: `offer-${at}`, kind: 'offer', from: 'brand', at }] }));
+  }, [inbox.delivered, inbox.requested, requestCardEmail, setInbox]);
 
   // Deliver whatever is pending once it's due.
   const pending = inbox.pending;

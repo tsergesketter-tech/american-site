@@ -17,7 +17,7 @@ export const PLATINUM_PROMPT = 'How do I hit Platinum on this trip?';
 // Intents that always render locally. "platinum" is the trip-card question; it lands on the offers turn.
 // "keep" and "email" hand the conversation to email: the agent offers the card, then follows up in the inbox.
 export const SCRIPTED = { value: 'value', offers: 'offers', platinum: 'offers', keep: 'keep', email: 'email' };
-export const EMAIL_SUBJECT = 'Maya, the card we talked about: 80,000 bonus miles, and your path to keeping Platinum';
+export const EMAIL_SUBJECT = 'Maya, your Citi® / AAdvantage® card offer: earn 80,000 bonus miles';
 
 export const detectJourney = (text) => {
   const q = text.toLowerCase();
