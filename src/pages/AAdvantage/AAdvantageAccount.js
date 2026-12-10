@@ -5,6 +5,8 @@ import TripCard from './TripCard';
 import { ACTIVITY, PROMOTIONS, TIERS, fmt } from './data';
 import { Account, Star, Globe, Tag, Gear, Plane, Bed, External, Chevron, Sparkle, Flightsymbol } from './icons';
 import { Loaded, TripSkeleton, RowsSkeleton, OfferSkeleton } from './Skeletons';
+import CitiCardArt from '../../components/CitiCardArt/CitiCardArt';
+import { CARD_OFFER } from './data';
 import './aadvantage.css';
 
 const NAV = [
@@ -88,29 +90,25 @@ const Overview = () => (
 );
 
 const Offers = () => {
-  const { openConcierge } = useMember();
+  const { openConcierge, member } = useMember();
   return (
     <section id="offers" aria-labelledby="of-h" className="mt-20 scroll-mt-6">
       <h2 id="of-h" className="text-[3rem] font-bold text-[color:var(--aa-ink)] leading-none">Promotions and offers</h2>
 
       <Loaded ms={3400} label="your offers" skeleton={<><OfferSkeleton /><OfferSkeleton /></>}>
       <article id="card-offer" className="mt-8 bg-[color:var(--aa-wash)] border border-[color:var(--aa-line)] rounded-[6px] p-8 grid grid-cols-1 md:grid-cols-[10rem_minmax(0,1fr)] gap-8 scroll-mt-24">
-        <div className="cg-card-art w-40 rotate-[-14deg] mt-4 p-3 flex flex-col justify-between self-start">
-          <span className="text-[0.6rem] tracking-wide opacity-80">AAdvantage® Executive</span>
-          <span className="w-6 h-5 rounded-[2px] bg-gradient-to-br from-[#e9d18c] to-[#b8954a]" />
-          <span className="text-[0.65rem] italic font-semibold self-end">citi</span>
-        </div>
+        <CitiCardArt name={`${member.firstName} ${member.lastName}`} className="w-40 rotate-[-10deg] mt-4 self-start rounded-[8px] shadow-[0_14px_22px_-12px_rgba(0,0,0,.55)]" label="Citi AAdvantage Platinum Select card" />
         <div>
           <span className="aa-tag black text-[1.05rem]">NEW CARDMEMBER OFFER</span>
           <h3 className="mt-4 text-[1.9rem] leading-tight text-[color:var(--aa-body)]">Earn 80,000 bonus miles to enhance your AAdvantage® account</h3>
           <p className="mt-3 text-[1.05rem] leading-relaxed max-w-[70ch]">
-            Apply now for the Citi® / AAdvantage® Executive World Legend Mastercard® and earn 80,000 American Airlines AAdvantage® bonus miles after spending $8,000 within the first 3 months of account opening. Plus, earn 1 Loyalty Point for every $1 you spend.
+            Apply now for the Citi® / AAdvantage® Platinum Select® World Elite Mastercard® and earn 80,000 American Airlines AAdvantage® bonus miles after spending $3,500 within the first 4 months of account opening. Plus, earn 1 Loyalty Point for every eligible mile you earn on the card.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
             <button type="button" className="aa-prompt text-[1.05rem]" onClick={() => openConcierge('Keep Platinum next year')}>
               <Sparkle className="w-5 h-5" />How would this card help me keep status?
             </button>
-            <a href="/credit-cards/aadvantage-citi" className="aa-btn-outline">Apply now <External className="w-5 h-5" /></a>
+            <a href={CARD_OFFER.applyUrl} target="_blank" rel="noreferrer" className="aa-btn-outline">Apply now <External className="w-5 h-5" /></a>
           </div>
         </div>
       </article>

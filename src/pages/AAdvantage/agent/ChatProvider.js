@@ -54,6 +54,10 @@ export const ChatProvider = ({ children }) => {
     setTyping(null);
     setConversation((c) => [...c, { id: uid('a'), role: 'agent', ...res }]);
     applyDirectives(res.directives);
+    if (res.effects?.includes('cardEmail')) {
+      ctxRef.current.requestCardEmail();
+      track('Concierge_Email_Followup', { offerId: 'citi-platinum-select' });
+    }
   }, [setConversation, applyDirectives]);
 
   const ask = useCallback(async (text, intent) => {

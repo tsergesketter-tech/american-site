@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fmt } from '../data';
 import { Plane, Check, Flightsymbol } from '../icons';
+import CitiCardArt from '../../../components/CitiCardArt/CitiCardArt';
 
 // Upgrade offer styled as a boarding pass: the most characteristic object in an airline's world.
 export const UpgradePass = ({ offer, onAccept, accepted }) => {
@@ -102,12 +103,8 @@ export const HotelOffer = ({ offer, onAccept, accepted }) => (
 export const CardOffer = ({ offer, onSelect }) => (
   <article className="cg-offer cg-enter p-4" aria-label="Credit card offer">
     <span className="aa-tag black text-[0.8rem]">NEW CARDMEMBER OFFER</span>
-    <div className="mt-3 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 items-start">
-      <div className="cg-card-art p-2 flex flex-col justify-between">
-        <span className="text-[0.55rem] tracking-wide opacity-80">AAdvantage®</span>
-        <span className="w-5 h-4 rounded-[2px] bg-gradient-to-br from-[#e9d18c] to-[#b8954a]" />
-        <span className="text-[0.55rem] italic font-semibold self-end">citi</span>
-      </div>
+    <div className="mt-3 grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 items-center">
+      <CitiCardArt name="Maya Torres" className="w-full rounded-[7px] shadow-[0_10px_18px_-10px_rgba(0,0,0,.6)]" label="Citi AAdvantage Platinum Select card for Maya Torres" />
       <div className="min-w-0">
         <h4 className="text-[1.15rem] leading-snug font-semibold text-[color:var(--aa-ink)]">Earn {fmt(offer.bonusMiles)} bonus miles</h4>
         <p className="text-[0.85rem] text-[color:var(--aa-muted)] mt-1">{offer.product}</p>
@@ -118,9 +115,28 @@ export const CardOffer = ({ offer, onSelect }) => (
         <li key={p} className="flex gap-2 text-[0.92rem]"><Check className="w-4 h-4 mt-0.5 text-[color:var(--aa-link)] flex-shrink-0" />{p}</li>
       ))}
     </ul>
-    <p className="mt-3 text-[0.8rem] text-[color:var(--aa-muted)]">After spending {offer.spend}. {offer.annualFee}. Terms apply.</p>
-    <Link to="/credit-cards/aadvantage-citi" onClick={() => onSelect?.(offer)} className="aa-btn-outline w-full justify-center mt-3 !text-[1rem] !py-2">
+    <p className="mt-3 text-[0.8rem] text-[color:var(--aa-muted)]">After {offer.spend}. {offer.annualFee}. Terms apply.</p>
+    <a href={offer.applyUrl} target="_blank" rel="noreferrer" onClick={() => onSelect?.(offer)} className="aa-btn-outline w-full justify-center mt-3 !text-[1rem] !py-2">
       See card details
+    </a>
+  </article>
+);
+
+// Confirmation that the concierge moved the conversation to email.
+export const EmailSent = ({ offer }) => (
+  <article className="cg-offer cg-enter" aria-label="Email sent">
+    <div className="flex items-start gap-3 p-4">
+      <span className="w-9 h-9 rounded-full bg-[#eef6fc] text-[color:var(--aa-link)] flex items-center justify-center shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5l8.5 6.5 8.5-6.5" /></svg>
+      </span>
+      <div className="min-w-0">
+        <p className="text-[0.8rem] text-[color:var(--aa-muted)]">Email to {offer.to}</p>
+        <p className="font-semibold text-[color:var(--aa-ink)] leading-snug">{offer.subject}</p>
+        <p className="mt-1 flex items-center gap-1.5 text-[0.85rem] text-[#1c6b33]"><Check className="w-4 h-4" />Delivered</p>
+      </div>
+    </div>
+    <Link to="/inbox" className="block border-t border-[color:var(--aa-line)] px-4 py-2.5 text-[0.92rem] font-semibold text-[color:var(--aa-link)] hover:bg-[#f5f9fd]">
+      Open inbox
     </Link>
   </article>
 );

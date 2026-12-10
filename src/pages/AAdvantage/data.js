@@ -135,6 +135,33 @@ export const OFFLINE_SIGNALS = [
   { key: 'hotel_habit', source: 'AAdvantage Hotels', label: 'Booked a hotel on her last two overnight trips' },
 ];
 
+// Co-brand card the concierge recommends, chosen for Maya's profile: short domestic trips, paid bags,
+// no AAdvantage card on file. Terms mirror the live Citi application page (Platinum Select, ID 3001).
+export const CARD_OFFER = {
+  id: 'citi-platinum-select',
+  short: 'Platinum Select®',
+  product: 'Citi® / AAdvantage® Platinum Select® World Elite Mastercard®',
+  bonusMiles: 80000,
+  spend: '$3,500 in purchases within the first 4 months',
+  spendShort: '$3,500 in 4 months',
+  annualFee: '$0 intro annual fee for the first year, then $99',
+  offerEnds: 'Feb 28, 2027',
+  applyUrl: 'https://online.citi.com/US/nga/cards/application?app=UNSOL&ID=3001&HKOP=21f361b90829fa0bd72e843d78887406a9f4aa73d484468f1a7339b9046f027f&AC=5GAp&partner=AA&cmp=bac_acquire_2501_AADV_CC_AA',
+  perks: [
+    'First checked bag free on domestic American itineraries',
+    '2X miles at restaurants, gas stations and on eligible American purchases',
+    '1 Loyalty Point for every eligible mile you earn',
+  ],
+};
+
+// Loyalty facts the email agent grounds on (unified profile). Fictional.
+export const CARD_PROFILE = {
+  flightLp12mo: 46800,       // Loyalty Points from flights, last 12 months
+  paidBagTrips: 3,           // round trips with a paid first checked bag
+  paidBagTotal: 210,         // $35 each way
+  chatAt: '9:14 AM',         // when the aa.com conversation happened
+};
+
 export const HOTEL_LP_PER_DOLLAR = 10;
 export const HOTEL_NIGHTS = 2;
 

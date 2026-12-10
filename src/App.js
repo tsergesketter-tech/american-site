@@ -20,11 +20,12 @@ import AAdvantageAccount from './pages/AAdvantage/AAdvantageAccount';
 import AustinStays from './pages/AAdvantage/AustinStays';
 import ConciergeEdge from './pages/AAdvantage/ConciergeEdge';
 import { ChatProvider } from './pages/AAdvantage/agent/ChatProvider';
+import GmailSim from './pages/Inbox/GmailSim';
 
 // The IROP demo is a full-bleed, phone-only stage, so it skips the site header/footer.
 const SiteChrome = ({ children }) => {
   const { pathname } = useLocation();
-  return pathname.startsWith('/irop-demo') ? null : children;
+  return pathname.startsWith('/irop-demo') || pathname.startsWith('/inbox') ? null : children;
 };
 
 function App() {
@@ -54,6 +55,7 @@ function App() {
             <Route path="/irop-demo" element={<IropDemo />} />
             <Route path="/rcs-send" element={<RcsSend />} />
             <Route path="/aadvantage" element={<AAdvantageAccount />} />
+            <Route path="/inbox" element={<GmailSim />} />
           </Routes>
           <SiteChrome><Footer /></SiteChrome>
           <ConciergeEdge />

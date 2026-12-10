@@ -3,7 +3,7 @@
 //   { steps: string[], text: string, offers: Offer[], chips: Chip[], directives: Directive }
 // Directives tell the host page what to change (projected LP, highlighted segment, etc.).
 
-import { TIERS, UPGRADE_OFFER, HOTEL_LP_PER_DOLLAR, HOTEL_NIGHTS, AUSTIN_STAYS, fmt, nextTier } from '../data';
+import { TIERS, UPGRADE_OFFER, HOTEL_LP_PER_DOLLAR, HOTEL_NIGHTS, AUSTIN_STAYS, CARD_OFFER, fmt, nextTier } from '../data';
 
 const chip = (label, intent) => ({ label, intent });
 
@@ -48,16 +48,7 @@ const hotelOffer = (ctx) => {
   };
 };
 
-const cardOffer = () => ({
-  id: 'citi-executive',
-  kind: 'card',
-  product: 'Citi® / AAdvantage® Executive World Legend Mastercard®',
-  bonusMiles: 80000,
-  spend: '$8,000 in the first 3 months',
-  lpBonus: 10000,
-  perks: ['Admirals Club® membership', '1 Loyalty Point for every $1 you spend', 'First checked bag free'],
-  annualFee: '$595 annual fee',
-});
+const cardOffer = () => ({ ...CARD_OFFER, kind: 'card', personalized: true });
 
 export const respond = (intent, ctx) => {
   const lp = ctx.loyaltyPoints;

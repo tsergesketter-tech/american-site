@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMember } from '../../../context/MemberContext';
 import { useChat } from './ChatProvider';
-import { UpgradePass, HotelOffer, CardOffer, BenefitsTable } from './OfferCards';
+import { UpgradePass, HotelOffer, CardOffer, BenefitsTable, EmailSent } from './OfferCards';
 import { ValueCard, PathsCard, CheckoutCard, ReceiptCard } from './JourneyCards';
 import { fmt } from '../data';
 import { Check, Flightsymbol, Send, Sparkle } from '../icons';
@@ -83,6 +83,7 @@ const ChatThread = ({ variant = 'panel', active = true }) => {
       case 'hotel': return <HotelOffer key={o.id} offer={o} onAccept={chat.acceptHotel} accepted={m.hotelBooked === o.stay.id} />;
       case 'card': return <CardOffer key={o.id} offer={o} onSelect={() => chat.track('Concierge_Card_Click', { offerId: o.id })} />;
       case 'benefits': return <BenefitsTable key={o.id} offer={o} />;
+      case 'emailSent': return <EmailSent key={o.id} offer={o} />;
       default: return null;
     }
   };

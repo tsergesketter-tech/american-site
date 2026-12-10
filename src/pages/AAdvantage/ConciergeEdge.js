@@ -11,9 +11,11 @@ const ConciergeEdge = () => {
   const [cleared, setCleared] = useState(false);
   // Dock the whole site beside the open panel, on every page.
   useEffect(() => {
-    document.body.classList.toggle('cg-docked', panelOpen && !pathname.startsWith('/irop-demo'));
+    document.body.classList.toggle('cg-docked', panelOpen && !pathname.startsWith('/irop-demo') && !pathname.startsWith('/inbox'));
   }, [panelOpen, pathname]);
   if (pathname.startsWith('/irop-demo')) return null;
+  // Inside the Gmail simulator the concierge lives in the email thread; keep only the presenter reset.
+  const inInbox = pathname.startsWith('/inbox');
   const onReset = () => {
     reset();
     setCleared(true);
@@ -22,12 +24,12 @@ const ConciergeEdge = () => {
   };
   return (
     <>
-      {!panelOpen && (
+      {!panelOpen && !inInbox && (
         <button type="button" className="cg-edge" onClick={() => openConcierge()} aria-label="Open AAdvantage Concierge">
           Concierge
         </button>
       )}
-      <ConciergePanel />
+      {!inInbox && <ConciergePanel />}
       {/* Presenter control: clears upgrades, bookings, saved hotels, searches and the chat. */}
       <button type="button" className="aa-demo-reset" onClick={onReset} aria-live="polite">
         {cleared ? 'Demo reset' : 'Reset demo'}

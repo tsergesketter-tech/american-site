@@ -11,6 +11,8 @@ const initialState = () => ({
   hotelBooked: null,
   signals: [], // { type: 'stay_viewed' | 'route_searched', id, label, at }
   conversation: [],
+  // Email follow-up from the concierge (Gmail simulator at /inbox).
+  inbox: { requested: false, delivered: false, thread: [], read: false },
 });
 
 const load = () => {
@@ -77,6 +79,14 @@ export const MemberProvider = ({ children }) => {
     setState((s) => ({ ...s, conversation: typeof updater === 'function' ? updater(s.conversation) : updater }));
   }, []);
 
+  const setInbox = useCallback((updater) => {
+    setState((s) => ({ ...s, inbox: typeof updater === 'function' ? updater(s.inbox) : { ...s.inbox, ...updater } }));
+  }, []);
+
+  const requestCardEmail = useCallback(() => {
+    setState((s) => (s.inbox.requested ? s : { ...s, inbox: { ...s.inbox, requested: true, requestedAt: Date.now() } }));
+  }, []);
+
   const reset = useCallback(() => {
     setState(initialState());
     setPageFocus({ projection: null, highlight: null, paths: false });
@@ -111,6 +121,8 @@ export const MemberProvider = ({ children }) => {
     upgradeSegment,
     bookHotel,
     setConversation,
+    setInbox,
+    requestCardEmail,
     reset,
     pageFocus,
     setPageFocus,

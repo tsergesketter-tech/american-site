@@ -6,7 +6,7 @@
 //   checkout member picked an option                    in-chat checkout card
 //   paid     checkout completed                         receipt + Platinum moment
 
-import { UPGRADE_OFFER, HOTEL_LP_PER_DOLLAR, HOTEL_NIGHTS, AUSTIN_STAYS, OFFLINE_SIGNALS, fmt } from '../data';
+import { UPGRADE_OFFER, HOTEL_LP_PER_DOLLAR, HOTEL_NIGHTS, AUSTIN_STAYS, OFFLINE_SIGNALS, CARD_OFFER, fmt } from '../data';
 
 const PLATINUM = 75000;
 const chip = (label, intent) => ({ label, intent });
@@ -15,7 +15,9 @@ export const VALUE_PROMPT = 'What’s the value in Platinum?';
 export const OFFERS_PROMPT = 'What are some recommended offers for me to get there that don’t require me to buy a new flight?';
 export const PLATINUM_PROMPT = 'How do I hit Platinum on this trip?';
 // Intents that always render locally. "platinum" is the trip-card question; it lands on the offers turn.
-export const SCRIPTED = { value: 'value', offers: 'offers', platinum: 'offers' };
+// "keep" and "email" hand the conversation to email: the agent offers the card, then follows up in the inbox.
+export const SCRIPTED = { value: 'value', offers: 'offers', platinum: 'offers', keep: 'keep', email: 'email' };
+export const EMAIL_SUBJECT = 'The card we talked about, and keeping Platinum next year';
 
 export const detectJourney = (text) => {
   const q = text.toLowerCase();
@@ -23,6 +25,8 @@ export const detectJourney = (text) => {
   if (/(offer|option|way|recommend).*(without|don.?t|not).*(flight|fly)|no new flight|without (buying|booking) (a|another) flight/.test(q)) return 'offers';
   if (/recommend.*offer|offers? (for me|to get there)/.test(q)) return 'offers';
   if (/(hit|reach|get to|make) platinum|show me how/.test(q)) return 'offers';
+  if (/(e-?mail|send).*(me|detail|info|it|that)|yes.*e-?mail/.test(q)) return 'email';
+  if (/(keep|requalif|hold on to).*(platinum|status)|next year|credit card|which card|citi/.test(q)) return 'keep';
   return null;
 };
 
@@ -171,6 +175,28 @@ export const journeyRespond = (intent, ctx) => {
       textAfter: `The bundle gets you there with ${fmt(opts[0].spare)} to spare, so a schedule change won’t leave you short. Either one on its own also works.`,
       chips: [chip('Can I use miles for the upgrade?', 'miles')],
       directives: { projection: { upgrade: opts[0].items[0].lp, hotel: opts[0].items[1].lp }, highlight: 'ORD-DFW', paths: true },
+    };
+  }
+  if (intent === 'keep') {
+    const onTrack = upgraded || gap === 0;
+    return {
+      steps: ['Checking cards on file: no AAdvantage® card', 'Matching card offers to how you fly'],
+      text: `${onTrack ? 'Good timing. ' : ''}Loyalty Points reset to zero on March 1. On an AAdvantage® card, every mile you earn also counts as a Loyalty Point, so dinners, gas and groceries keep working toward Platinum between trips.\n\nFor the way you fly, I’d start with this one:`,
+      offers: [{ ...CARD_OFFER, kind: 'card', personalized: true }],
+      textAfter: 'Want me to email you the details so you can look them over later? Reply with any questions and I’ll answer there.',
+      chips: [chip('Yes, email me the details', 'email'), chip('What does Platinum get me?', 'benefits')],
+      directives: { highlight: 'card-offer' },
+    };
+  }
+
+  if (intent === 'email') {
+    return {
+      steps: ['Writing up the card with your numbers', `Sending to ${ctx.member.email}`],
+      text: 'Sent. Reply to that email any time and I’ll pick up right where we left off.',
+      offers: [{ id: 'email-sent', kind: 'emailSent', to: ctx.member.email, subject: EMAIL_SUBJECT }],
+      chips: [],
+      effects: ['cardEmail'],
+      directives: {},
     };
   }
   return null;
