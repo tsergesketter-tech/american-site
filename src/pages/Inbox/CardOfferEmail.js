@@ -5,7 +5,7 @@ import { math, PLATINUM } from './emailAgent';
 
 // AAdvantage co-brand acquisition email, modelled on the production Citi template (650px, #ebeff0 frame,
 // navy member band, miles table), personalized for Maya. It's an outbound marketing email that invites
-// a reply: a personal note from the concierge sits above the template, and replies go to the concierge.
+// a reply: a personal note from the concierge opens the template, and replies go to the concierge.
 
 const Sup = ({ children = '®' }) => <sup className="aae-sup">{children}</sup>;
 const R = () => <Sup />;
@@ -50,17 +50,6 @@ const CardOfferEmail = ({ ctx, intro, onReply }) => {
   const flightPct = (m.flightLp / PLATINUM) * 100;
   return (
     <div className="aae-wrap">
-      {/* personal note from the concierge, written above the designed email */}
-      <div className="aae-intro">
-        {intro.map((p) => (Array.isArray(p)
-          ? <ul key={p[0]}>{p.map((li) => <li key={li}>{li}</li>)}</ul>
-          : <p key={p}>{p}</p>))}
-        <div className="aae-intro-sig">
-          <ConciergeMark size={36} />
-          <div><b>Your AAdvantage<R /> Concierge</b><span>American Airlines</span></div>
-        </div>
-      </div>
-
       <div className="aae">
       <div className="aae-pre">
         <span>Your numbers inside, plus first checked bag free on domestic American itineraries</span>
@@ -73,6 +62,17 @@ const CardOfferEmail = ({ ctx, intro, onReply }) => {
           <div className="flex items-center gap-4">
             <span className="aae-acct">{ctx.member.firstName} · <b>Gold</b> · {fmt(ctx.awardMiles)} miles</span>
             <img src="/logos/Oneworld_logo.svg.png" alt="oneworld" className="h-9 w-9" />
+          </div>
+        </div>
+
+        {/* personal note from the concierge: a dynamic content block at the top of the template */}
+        <div className="aae-intro">
+          {intro.map((p) => (Array.isArray(p)
+            ? <ul key={p[0]}>{p.map((li) => <li key={li}>{li}</li>)}</ul>
+            : <p key={p}>{p}</p>))}
+          <div className="aae-intro-sig">
+            <ConciergeMark size={36} />
+            <div><b>Your AAdvantage<R /> Concierge</b><span>American Airlines</span></div>
           </div>
         </div>
 

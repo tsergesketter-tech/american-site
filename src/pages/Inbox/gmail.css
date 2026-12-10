@@ -400,7 +400,7 @@
 .gm-smart button { display: inline-flex; align-items: center; gap: 8px; border-radius: 18px; }
 
 /* personal note above the designed email */
-.aae-intro { font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 21px; color: #222; padding: 4px 20px 22px; }
+.aae-intro { font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 23px; color: #36495a; padding: 22px 25px 24px; border-top: 1px solid #d0dae0; }
 .aae-intro p { margin: 0 0 12px; }
 .aae-intro ul { margin: 0 0 12px; padding-left: 22px; list-style: disc; }
 .aae-intro li { margin-bottom: 4px; }

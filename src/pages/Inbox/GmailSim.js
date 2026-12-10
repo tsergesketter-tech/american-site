@@ -468,7 +468,7 @@ const Notification = ({ note, onOpen, onClose }) => (
 const GmailSim = () => {
   const ctx = useMember();
   const { inbox, setInbox, requestCardEmail } = ctx;
-  const [view, setView] = useState({ name: 'thread' });
+  const [view, setView] = useState({ name: 'list' });
   const [expanded, setExpanded] = useState({});
   const [draft, setDraft] = useState(null);
   const [toast, setToast] = useState(null);
@@ -503,16 +503,16 @@ const GmailSim = () => {
     document.title = `Inbox (${unread}) - ${ctx.member.email} - Gmail`;
   }, [unread, ctx.member.email]);
 
-  // The card offer is the initial push: it's already in the inbox when Maya opens Gmail (after the aa.com
-  // chat, on a cold open, or after a reset), and the page lands on it. Replies continue in this thread.
+  // The card offer is the initial push: it's already waiting, unread, at the top of the inbox when Maya opens
+  // Gmail (after the aa.com chat, on a cold open, or after a reset). Replies continue in this thread.
   useEffect(() => {
     if (inbox.delivered) return;
     if (!inbox.requested) requestCardEmail();
-    setView({ name: 'thread' });
+    setView({ name: 'list' });
     setExpanded({});
     setDraft(null);
-    const at = Date.now() - 2 * 60000; // arrived a couple of minutes ago
-    setInbox((b) => (b.delivered ? b : { ...b, pending: null, delivered: true, read: true, thread: [{ id: `offer-${at}`, kind: 'offer', from: 'brand', at }] }));
+    const at = Date.now() - 90000; // arrived a minute or two ago
+    setInbox((b) => (b.delivered ? b : { ...b, pending: null, delivered: true, read: false, thread: [{ id: `offer-${at}`, kind: 'offer', from: 'brand', at, unread: true }] }));
   }, [inbox.delivered, inbox.requested, requestCardEmail, setInbox]);
 
   // Deliver whatever is pending once it's due.
@@ -561,7 +561,8 @@ const GmailSim = () => {
     if (unreadIds.length) setExpanded((x) => ({ ...x, ...Object.fromEntries(unreadIds.map((id) => [id, true])) }));
     setInbox((b) => ({ ...b, read: true, thread: b.thread.map((t) => (t.unread ? { ...t, unread: false } : t)) }));
     later(() => {
-      const el = unreadIds.length && document.getElementById(`msg-${unreadIds[0]}`);
+      const first = unreadIds[0] && unreadIds[0] !== inbox.thread[0].id;
+      const el = first && document.getElementById(`msg-${unreadIds[0]}`);
       if (el) el.scrollIntoView({ block: 'start' });
       else document.querySelector('.gm-main')?.scrollTo({ top: 0 });
     }, 0);
