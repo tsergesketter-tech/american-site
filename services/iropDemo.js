@@ -20,7 +20,7 @@ const TRIP = {
   },
   paidSeat: { seat: '8C', cabin: 'Main Cabin Extra', flight: 'AA 2318', amount: 39 },
   upgrade: { flight: 'AA 2245', seat: '3A', cabin: 'First', amount: 265, purchased: 'Dec 16' },
-  hotel: { name: 'Lady Bird Lake House', area: 'Downtown Austin', checkIn: 'Dec 18', checkOut: 'Dec 20', confirmation: 'HX7Q2L' },
+  hotel: { name: 'The Lady Bird Lake House', area: 'Downtown Austin', checkIn: 'Dec 18', checkOut: 'Dec 20', confirmation: 'HX7Q2L' },
   original: [
     { flight: 'AA 2245', from: 'ORD', to: 'DFW', depart: '7:05 AM', arrive: '9:50 AM' },
     { flight: 'AA 2318', from: 'DFW', to: 'AUS', depart: '10:45 AM', arrive: '11:55 AM' },

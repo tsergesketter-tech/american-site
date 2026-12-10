@@ -30,7 +30,7 @@ CORS is open. The response is the trip, with the requested option set as `propos
   "waiver": { "id": "W-1204", "event": "Winter weather, Chicago (ORD/MDW), Dec 17-19", "terms": "…" },
   "paidSeat": { "seat": "8C", "cabin": "Main Cabin Extra", "flight": "AA 2318", "amount": 39 },
   "upgrade": { "flight": "AA 2245", "seat": "3A", "cabin": "First", "amount": 265, "purchased": "Dec 16" },
-  "hotel": { "name": "Lady Bird Lake House", "area": "Downtown Austin", "checkIn": "Dec 18", "checkOut": "Dec 20", "confirmation": "HX7Q2L" },
+  "hotel": { "name": "The Lady Bird Lake House", "area": "Downtown Austin", "checkIn": "Dec 18", "checkOut": "Dec 20", "confirmation": "HX7Q2L" },
   "original": [ { "flight": "AA 2245", "from": "ORD", "to": "DFW", "depart": "7:05 AM", "arrive": "9:50 AM" }, … ],
   "options": [
     { "id": "NONSTOP", "title": "Nonstop", "arrive": "1:05 PM", "fareDifference": 0,
