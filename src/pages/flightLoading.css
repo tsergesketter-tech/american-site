@@ -1,0 +1,14 @@
+.fr-skel { background: #e3e8ec; border-radius: 2px; position: relative; overflow: hidden; }
+.fr-skel::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent);
+  transform: translateX(-100%); animation: fr-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes fr-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .fr-skel::after { animation: none; display: none; }
+  .fr-bar span { animation: none !important; }
+}
+.fr-bar { height: 3px; background: #d6e4f0; overflow: hidden; }
+.fr-bar span { display: block; height: 100%; width: 35%; background: #0078d2; animation: fr-slide 1.3s ease-in-out infinite; }
+@keyframes fr-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }

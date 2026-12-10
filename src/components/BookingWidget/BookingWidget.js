@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useBooking } from '../../context/BookingContext';
 import { trackFlightSearch } from '../../services/salesforceTracking';
 import { useMember } from '../../context/MemberContext';
+import AirportCombobox from './AirportCombobox';
+import DatePicker, { DEFAULT_DEPART_DATE } from './DatePicker';
 
 const BookingWidget = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { updateSearchParams } = useBooking();
   const { addSignal, signals } = useMember();
   // Prefill with the member's last search so the personalized homepage stays consistent.
@@ -38,7 +41,7 @@ const BookingWidget = () => {
   const [passengers, setPassengers] = useState(1);
   const [from, setFrom] = useState(lastRoute?.[0] || 'IND');
   const [to, setTo] = useState(lastRoute?.[1] || 'DFW');
-  const [departDate, setDepartDate] = useState('2026-01-13');
+  const [departDate, setDepartDate] = useState(DEFAULT_DEPART_DATE);
 
   const handleSearch = () => {
     const searchParams = {
@@ -58,7 +61,8 @@ const BookingWidget = () => {
     addSignal({ type: 'route_searched', id: `${from}-${to}`, label: `${searchParams.fromCity} to ${searchParams.toCity}` });
 
     updateSearchParams(searchParams);
-    navigate('/flights');
+    // Carry ?fast through so rehearsals keep the short loading beat.
+    navigate(new URLSearchParams(location.search).has('fast') ? '/flights?fast' : '/flights');
   };
 
   return (
@@ -209,38 +213,18 @@ const BookingWidget = () => {
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mb-6">
                   {/* From */}
                   <div className="md:col-span-3">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="from-airport" className="block text-sm font-medium text-gray-700 mb-2">
                       From
                     </label>
-                    <select
-                      value={from}
-                      onChange={(e) => setFrom(e.target.value)}
-                      className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-aa-light-blue appearance-none bg-white"
-                    >
-                      {airports.map(airport => (
-                        <option key={airport.code} value={airport.code}>
-                          {airport.name}
-                        </option>
-                      ))}
-                    </select>
+                    <AirportCombobox id="from-airport" label="From" value={from} onChange={setFrom} airports={airports} />
                   </div>
 
                   {/* To */}
                   <div className="md:col-span-3">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="to-airport" className="block text-sm font-medium text-gray-700 mb-2">
                       To
                     </label>
-                    <select
-                      value={to}
-                      onChange={(e) => setTo(e.target.value)}
-                      className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-aa-light-blue appearance-none bg-white"
-                    >
-                      {airports.map(airport => (
-                        <option key={airport.code} value={airport.code}>
-                          {airport.name}
-                        </option>
-                      ))}
-                    </select>
+                    <AirportCombobox id="to-airport" label="To" value={to} onChange={setTo} airports={airports} />
                   </div>
 
                   {/* Number of Passengers */}
@@ -261,15 +245,10 @@ const BookingWidget = () => {
 
                   {/* Depart Date */}
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="depart-date" className="block text-sm font-medium text-gray-700 mb-2">
                       Depart
                     </label>
-                    <input
-                      type="date"
-                      value={departDate}
-                      onChange={(e) => setDepartDate(e.target.value)}
-                      className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-aa-light-blue"
-                    />
+                    <DatePicker id="depart-date" value={departDate} onChange={setDepartDate} ariaLabel="Depart" />
                   </div>
 
                   {/* Search Button */}

@@ -4,28 +4,56 @@ import { useBooking } from '../context/BookingContext';
 import DateSelector from '../components/FlightSearch/DateSelector';
 import FilterBar from '../components/FlightSearch/FilterBar';
 import FlightCard from '../components/FlightSearch/FlightCard';
+import './flightLoading.css';
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const fromISO = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const pad2 = (n) => String(n).padStart(2, '0');
+const toISO = (dt) => `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+
+// A realistic beat while "inventory" loads; ?fast shortens it for rehearsals.
+const loadingMs = () => (new URLSearchParams(window.location.search).has('fast') ? 800 : 2800);
+
+const SkeletonRow = () => (
+  <div className="bg-white border border-gray-200 border-t-0 first:border-t p-5 flex flex-col md:flex-row gap-6 md:items-center" aria-hidden="true">
+    <div className="flex-1 space-y-3">
+      <div className="fr-skel h-5 w-48" />
+      <div className="fr-skel h-4 w-64" />
+      <div className="fr-skel h-3 w-32" />
+    </div>
+    <div className="flex gap-3">
+      <div className="fr-skel h-20 w-36" />
+      <div className="fr-skel h-20 w-36" />
+    </div>
+  </div>
+);
 
 const FlightResults = () => {
   const navigate = useNavigate();
   const { searchParams } = useBooking();
 
-  const [selectedDate, setSelectedDate] = useState('2026-01-13');
+  const departISO = searchParams.departDate || '2026-12-04';
+  const departDt = fromISO(departISO);
+  const [selectedDate, setSelectedDate] = useState(departISO);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), loadingMs());
+    return () => clearTimeout(t);
+  }, []);
   const [filters, setFilters] = useState({
     stops: 'all',
     airline: 'all',
     sortBy: 'depart'
   });
 
-  // Mock date data for date selector
-  const dates = [
-    { date: '2026-01-10', day: 'Sat, Jan 10', price: 694 },
-    { date: '2026-01-11', day: 'Sun, Jan 11', price: 694 },
-    { date: '2026-01-12', day: 'Mon, Jan 12', price: 694 },
-    { date: '2026-01-13', day: 'Tue, Jan 13', price: 694 },
-    { date: '2026-01-14', day: 'Wed, Jan 14', price: 509 },
-    { date: '2026-01-15', day: 'Thu, Jan 15', price: 476 },
-    { date: '2026-01-16', day: 'Fri, Jan 16', price: 520 }
-  ];
+  // Mock fares for the week around the departure date
+  const prices = [694, 694, 694, 694, 509, 476, 520];
+  const dates = prices.map((price, i) => {
+    const dt = new Date(departDt.getFullYear(), departDt.getMonth(), departDt.getDate() - 3 + i);
+    return { date: toISO(dt), day: `${WEEKDAYS[dt.getDay()].slice(0, 3)}, ${MONTHS[dt.getMonth()].slice(0, 3)} ${dt.getDate()}`, price };
+  });
 
   // Mock flight data
   const baseFlights = [
@@ -152,7 +180,7 @@ const FlightResults = () => {
               {searchParams.fromCity}, {searchParams.from} to {searchParams.toCity}, {searchParams.to}
             </h2>
             <p className="text-lg text-gray-700 mb-3">
-              Tuesday, January 13, 2026
+              {WEEKDAYS[departDt.getDay()]}, {MONTHS[departDt.getMonth()]} {departDt.getDate()}, {departDt.getFullYear()}
             </p>
             <div className="flex items-center gap-2 text-sm text-aa-light-blue">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -163,6 +191,16 @@ const FlightResults = () => {
           </div>
         </div>
 
+        {loading ? (
+          <div>
+            <div role="status" aria-live="polite" className="bg-white border border-gray-200 mb-4">
+              <div className="fr-bar" aria-hidden="true"><span /></div>
+              <p className="px-5 py-4 text-lg font-light text-[#36495a]">Searching flights…</p>
+            </div>
+            {[0, 1, 2, 3].map((i) => <SkeletonRow key={i} />)}
+          </div>
+        ) : (
+          <>
         {/* Date Selector */}
         <DateSelector
           selectedDate={selectedDate}
@@ -193,13 +231,15 @@ const FlightResults = () => {
             <FlightCard key={flight.id} flight={flight} />
           ))}
         </div>
+          </>
+        )}
 
         {/* Load More */}
-        <div className="text-center mt-6">
+        {!loading && <div className="text-center mt-6">
           <button className="text-aa-light-blue hover:underline font-medium">
             Show more flights
           </button>
-        </div>
+        </div>}
       </div>
     </div>
   );
