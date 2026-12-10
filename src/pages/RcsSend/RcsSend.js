@@ -88,7 +88,7 @@ export default function RcsSend() {
   const useDefault = !to && !individualId && Boolean(cfg?.defaultRecipient);
   const recipientOk = useDefault || (/^\+[1-9]\d{7,14}$/.test(to) && /^Individual__dlm\/.+/.test(individualId));
   const ready = cfg?.configured && /^539\w{12,15}$/.test(sendDefinitionId) && recipientOk && !contentError
-    && (!cfg?.keyRequired || demoKey);
+    && (useDefault || !cfg?.keyRequired || demoKey);
 
   return (
     <div className="min-h-screen bg-slate-50 py-10">
@@ -114,8 +114,8 @@ export default function RcsSend() {
             <Field label="Individual ID" hint={cfg?.defaultRecipient ? 'Leave blank for the demo profile' : 'Data 360 Individual__dlm/{id}'}>
               <input className="input" value={individualId} onChange={(e) => setIndividualId(e.target.value.trim())} placeholder={cfg?.defaultRecipient ? 'Demo profile (Maya)' : 'Individual__dlm/…'} />
             </Field>
-            {cfg?.keyRequired && (
-              <Field label="Demo key" hint="Asked once, then saved in this browser">
+            {cfg?.keyRequired && !useDefault && (
+              <Field label="Demo key" hint="Only needed for a phone other than the demo phone">
                 <input className="input" type="password" value={demoKey} onChange={(e) => setDemoKey(e.target.value)} />
               </Field>
             )}
