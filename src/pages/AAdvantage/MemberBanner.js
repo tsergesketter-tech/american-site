@@ -94,7 +94,7 @@ const MemberBanner = () => {
           )}
           {upgradedToPlat && (
             <p className="mt-3 text-[1.05rem] leading-snug text-[color:var(--aa-red)] font-semibold">
-              AAdvantage Platinum® once AA 2307 posts
+              AAdvantage Platinum® once AA 2245 posts
             </p>
           )}
           {projected > loyaltyPoints && (

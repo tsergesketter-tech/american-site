@@ -61,7 +61,7 @@ export const respond = (intent, ctx) => {
       if (upgraded) {
         return {
           steps: ['Checked your projected Loyalty Points'],
-          text: `You’re already on track. Your First upgrade puts you at ${fmt(lp)} Loyalty Points once AA 2307 posts, which clears Platinum with ${fmt(lp - 75000)} to spare.`,
+          text: `You’re already on track. Your First upgrade puts you at ${fmt(lp)} Loyalty Points once AA 2245 posts, which clears Platinum with ${fmt(lp - 75000)} to spare.`,
           offers: [],
           chips: [chip('What does Platinum get me?', 'benefits'), chip('Keep Platinum next year', 'keep')],
           directives: { projection: null, highlight: 'status' },
@@ -73,7 +73,7 @@ export const respond = (intent, ctx) => {
         steps: [
           `Checked trip KXPQ7M: ORD → DFW → AUS on Dec 4`,
           `Found ${fmt(gap)} Loyalty Points between you and Platinum`,
-          `Priced First on AA 2307: ${up.seatsLeft} seats left`,
+          `Priced First on AA 2245: ${up.seatsLeft} seats left`,
         ],
         text: `You need ${fmt(gap)} more Loyalty Points by ${ctx.member.qualificationEnds}. This trip can close the gap two ways.`,
         offers: [up, hotel],
@@ -130,7 +130,7 @@ export const respond = (intent, ctx) => {
     case 'hotel': {
       const hotel = hotelOffer(ctx);
       return {
-        steps: ['Checked your Austin arrival: Dec 4, 12:20 PM'],
+        steps: ['Checked your Austin arrival: Dec 4, 11:55 AM'],
         text: hotel.fromSignal
           ? `${hotel.stay.name} is the one you looked at earlier. Booking 2 nights through AAdvantage Hotels℠ earns ${fmt(hotel.lp)} Loyalty Points.`
           : `Booking 2 nights in Austin through AAdvantage Hotels℠ earns ${fmt(hotel.lp)} Loyalty Points.`,
@@ -160,7 +160,7 @@ export const confirm = (action, ctx) => {
   if (action === 'upgrade') {
     return {
       steps: [],
-      text: `Done. You’re in seat ${UPGRADE_OFFER.seat} in First on AA 2307. ${fmt(UPGRADE_OFFER.lp)} Loyalty Points will post after you fly, which puts you at ${fmt(ctx.loyaltyPoints)}. That’s Platinum.`,
+      text: `Done. You’re in seat ${UPGRADE_OFFER.seat} in First on AA 2245. ${fmt(UPGRADE_OFFER.lp)} Loyalty Points will post after you fly, which puts you at ${fmt(ctx.loyaltyPoints)}. That’s Platinum.`,
       offers: [],
       chips: [chip('What does Platinum get me?', 'benefits'), chip('Keep Platinum next year', 'keep')],
       directives: { projection: null, highlight: 'status', celebrate: true },

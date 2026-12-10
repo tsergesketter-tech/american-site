@@ -58,7 +58,7 @@ export const lineItems = (ctx) => {
     },
     mce: {
       key: 'mce', icon: 'seat',
-      title: 'Main Cabin Extra on AA 1931, DFW to AUS',
+      title: 'Main Cabin Extra on AA 2318, DFW to AUS',
       detail: 'Seat 8C, up to 6 more inches of legroom',
       price: 39, lp: 39 * 7, margin: MARGIN.mce,
     },
@@ -80,7 +80,7 @@ export const buildOffers = (ctx) => {
       note: li.hotel.fromSignal ? 'The hotel you saved, plus the seat' : habit('hotel_habit') ? 'You usually book a hotel on overnight trips' : 'Seat plus a hotel near your arrival',
       recommended: true,
     }),
-    opt('upgrade', [li.upgrade], { title: 'First upgrade only', note: `${ctx.segments[0].firstSeatsLeft} First seats left on AA 2307` }),
+    opt('upgrade', [li.upgrade], { title: 'First upgrade only', note: `${ctx.segments[0].firstSeatsLeft} First seats left on AA 2245` }),
     opt('hotel', [li.hotel], { title: `${li.hotel.stay.name} only`, note: `${HOTEL_LP_PER_DOLLAR} Loyalty Points per $1 with AAdvantage Hotels℠` }),
   ];
 };
@@ -93,7 +93,7 @@ const signalsUsed = (ctx) => {
   if (route) out.push(`You searched ${route.label}`);
   if (habit('hotel_habit')) out.push('You usually book a hotel on overnight trips');
   if (habit('upgrade_pref')) out.push('You request upgrades on most flights');
-  out.push(`AA 2307 has ${ctx.segments[0].firstSeatsLeft} First seats left at this price`);
+  out.push(`AA 2245 has ${ctx.segments[0].firstSeatsLeft} First seats left at this price`);
   out.push(`You’re ${fmt(Math.max(0, PLATINUM - ctx.loyaltyPoints))} Loyalty Points from Platinum with ${ctx.member.daysLeft} days left`);
   return out;
 };
@@ -216,7 +216,7 @@ export const paidTurn = ({ option, items, lpAfter }) => {
   const parts = [hasUp && `seat ${UPGRADE_OFFER.seat} in First on Friday`, hasHotel && `two nights at ${hotel.stay.name}`].filter(Boolean);
   return {
     steps: [],
-    text: `You’re set, Maya: ${parts.join(', and ')}.${lpAfter >= PLATINUM ? ' Once AA 2307 posts, you’ll be AAdvantage Platinum®.' : ''}`,
+    text: `You’re set, Maya: ${parts.join(', and ')}.${lpAfter >= PLATINUM ? ' Once AA 2245 posts, you’ll be AAdvantage Platinum®.' : ''}`,
     offers: [{ id: `receipt-${option.id}`, kind: 'receipt', items, lpAfter }],
     chips: [chip('What does Platinum get me?', 'benefits'), chip('Keep Platinum next year', 'keep')],
     directives: { projection: null, highlight: 'status', celebrate: lpAfter >= PLATINUM },

@@ -168,7 +168,7 @@ export const ReceiptCard = ({ offer }) => (
       {offer.items.map((i) => (
         <li key={i.key} className="flex items-start gap-2">
           <Check className="w-4 h-4 mt-0.5 text-[#1c6b33] shrink-0" />
-          <span>{i.key === 'hotel' ? `${i.stay.name}, Dec 4 – Dec 6. Confirmation HX7Q2L` : `First, seat 3A on AA 2307. Ticket stays on KXPQ7M`}</span>
+          <span>{i.key === 'hotel' ? `${i.stay.name}, Dec 4 – Dec 6. Confirmation HX7Q2L` : `First, seat 3A on AA 2245. Ticket stays on KXPQ7M`}</span>
         </li>
       ))}
       <li className="flex items-start gap-2 text-[color:var(--aa-muted)]">
