@@ -15,7 +15,7 @@ export const MAYA = {
   millionMiler: '612,480',
   tier: 'AAdvantage Gold®',
   tierKey: 'gold',
-  awardMiles: 48210,
+  awardMiles: 42600,
   milesExpire: 'Dec 2, 2028',
   loyaltyPoints: 71500,
   qualificationEnds: 'Feb 28, 2027',
@@ -50,7 +50,7 @@ export const TRIP = {
       depart: '10:45 AM', arrive: '11:55 AM',
       duration: '1h 10m',
       aircraft: 'Airbus A321',
-      cabin: 'Main Cabin', seat: '9F',
+      cabin: 'Main Cabin Extra', seat: '8C', // paid $39 on Dec 1 (matches the RCS/app trip)
       upgradeList: 2, firstSeatsLeft: 5,
     },
   ],

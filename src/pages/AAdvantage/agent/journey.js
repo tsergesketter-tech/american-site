@@ -32,7 +32,7 @@ export const detectJourney = (text) => {
 };
 
 // Presenter-only numbers (?presenter). Customers never see margin.
-const MARGIN = { upgrade: 228, hotel: 64, mce: 35 };
+const MARGIN = { upgrade: 228, hotel: 64 };
 
 const hotelFor = (ctx) => {
   const stay = ctx.viewedStay || AUSTIN_STAYS[0];
@@ -55,12 +55,6 @@ export const lineItems = (ctx) => {
       title: `${h.stay.name}, ${HOTEL_NIGHTS} nights`,
       detail: `${h.stay.area}, ${h.dates}`,
       price: h.total, lp: h.lp, margin: MARGIN.hotel, fromSignal: h.fromSignal,
-    },
-    mce: {
-      key: 'mce', icon: 'seat',
-      title: 'Main Cabin Extra on AA 2318, DFW to AUS',
-      detail: 'Seat 8C, up to 6 more inches of legroom',
-      price: 39, lp: 39 * 7, margin: MARGIN.mce,
     },
   };
 };

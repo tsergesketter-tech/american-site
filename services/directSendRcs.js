@@ -71,11 +71,14 @@ function config() {
     base: base(),
     defaultDefinition: process.env.DIRECT_SEND_DEFINITION || '',
     keyRequired: Boolean(process.env.DIRECT_SEND_KEY),
+    // The demo phone is preset on the server, so the console can leave phone and Individual ID blank.
+    defaultRecipient: process.env.DEMO_RCS_TO && process.env.DEMO_RCS_INDIVIDUAL ? `…${process.env.DEMO_RCS_TO.slice(-4)}` : '',
   };
 }
 
 async function send({ sendDefinitionId, to, individualId, attributes, messageId } = {}, demoKey) {
   guard(demoKey);
+  if (!to && !individualId) { to = process.env.DEMO_RCS_TO; individualId = process.env.DEMO_RCS_INDIVIDUAL; }
   if (!/^539[a-zA-Z0-9]{12,15}$/.test(sendDefinitionId || '')) throw fail(400, 'sendDefinitionId must be a 539... id.');
   if (!/^\+[1-9]\d{7,14}$/.test(to || '')) throw fail(400, 'to must be an E.164 phone number, such as +14155550100.');
   if (!individualId) throw fail(400, 'individualId is required (Individual__dlm/{id}).');

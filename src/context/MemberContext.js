@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { MAYA, TRIP, AUSTIN_STAYS } from '../pages/AAdvantage/data';
 
 // Demo state for the signed-in member. Persists in localStorage so the story survives page loads.
-const KEY = 'aa-demo-member-v2';
+const KEY = 'aa-demo-member-v3'; // v3: balances and seats aligned with the RCS/app trip
 
 const initialState = () => ({
   loyaltyPoints: MAYA.loyaltyPoints,
@@ -64,7 +64,8 @@ export const MemberProvider = ({ children }) => {
     setState((s) => ({
       ...s,
       loyaltyPoints: s.loyaltyPoints + lp,
-      awardMiles: s.awardMiles - miles + (miles ? 0 : lp),
+      // Loyalty Points show as projected; earned miles post after travel, so only a miles payment moves the balance.
+      awardMiles: s.awardMiles - miles,
       segments: s.segments.map((seg) =>
         seg.id === segmentId ? { ...seg, cabin: 'First', seat, upgraded: true } : seg
       ),
@@ -72,7 +73,7 @@ export const MemberProvider = ({ children }) => {
   }, []);
 
   const bookHotel = useCallback((stay, lp) => {
-    setState((s) => ({ ...s, hotelBooked: stay.id, loyaltyPoints: s.loyaltyPoints + lp, awardMiles: s.awardMiles + lp }));
+    setState((s) => ({ ...s, hotelBooked: stay.id, loyaltyPoints: s.loyaltyPoints + lp }));
   }, []);
 
   const setConversation = useCallback((updater) => {

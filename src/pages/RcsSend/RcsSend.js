@@ -30,13 +30,15 @@ const FIRST = PRESET_LIST[0].name;
 const STORE = 'aa-rcs-send';
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
 const saved = load();
+// Old placeholders count as blank, so a browser that never set a phone falls back to the server's demo phone.
+const blank = (v, stub) => (!v || v === stub ? '' : v);
 
 export default function RcsSend() {
   const [cfg, setCfg] = useState(null);
   const [demoKey, setDemoKey] = useState(saved.demoKey || '');
   const [sendDefinitionId, setSendDefinitionId] = useState(saved.sendDefinitionId || '');
-  const [to, setTo] = useState(saved.to || '+1');
-  const [individualId, setIndividualId] = useState(saved.individualId || 'Individual__dlm/');
+  const [to, setTo] = useState(blank(saved.to, '+1'));
+  const [individualId, setIndividualId] = useState(blank(saved.individualId, 'Individual__dlm/'));
   const [preset, setPreset] = useState(FIRST);
   const [contentText, setContentText] = useState(JSON.stringify(PRESETS[FIRST].content, null, 2));
   const [messageId, setMessageId] = useState(uuid());
@@ -84,8 +86,10 @@ export default function RcsSend() {
     }
   };
 
-  const ready = cfg?.configured && /^539\w{12,15}$/.test(sendDefinitionId) && /^\+[1-9]\d{7,14}$/.test(to)
-    && /^Individual__dlm\/.+/.test(individualId) && !contentError;
+  const useDefault = !to && !individualId && Boolean(cfg?.defaultRecipient);
+  const recipientOk = useDefault || (/^\+[1-9]\d{7,14}$/.test(to) && /^Individual__dlm\/.+/.test(individualId));
+  const ready = cfg?.configured && /^539\w{12,15}$/.test(sendDefinitionId) && recipientOk && !contentError
+    && (!cfg?.keyRequired || demoKey);
 
   return (
     <div className="min-h-screen bg-slate-50 py-10">
@@ -105,14 +109,14 @@ export default function RcsSend() {
             <Field label="Send definition ID" hint="Starts with 539">
               <input className="input" value={sendDefinitionId} onChange={(e) => setSendDefinitionId(e.target.value.trim())} placeholder="539…" />
             </Field>
-            <Field label="Phone (E.164)" hint="Use a phone you control">
-              <input className="input" value={to} onChange={(e) => setTo(e.target.value.replace(/[^\d+]/g, ''))} placeholder="+14155550100" />
+            <Field label="Phone (E.164)" hint={cfg?.defaultRecipient ? `Leave blank for the demo phone ${cfg.defaultRecipient}` : 'Use a phone you control'}>
+              <input className="input" value={to} onChange={(e) => setTo(e.target.value.replace(/[^\d+]/g, ''))} placeholder={cfg?.defaultRecipient ? `Demo phone ${cfg.defaultRecipient}` : '+14155550100'} />
             </Field>
-            <Field label="Individual ID" hint="Data 360 Individual__dlm/{id}">
-              <input className="input" value={individualId} onChange={(e) => setIndividualId(e.target.value.trim())} />
+            <Field label="Individual ID" hint={cfg?.defaultRecipient ? 'Leave blank for the demo profile' : 'Data 360 Individual__dlm/{id}'}>
+              <input className="input" value={individualId} onChange={(e) => setIndividualId(e.target.value.trim())} placeholder={cfg?.defaultRecipient ? 'Demo profile (Maya)' : 'Individual__dlm/…'} />
             </Field>
             {cfg?.keyRequired && (
-              <Field label="Demo key" hint="Server requires it">
+              <Field label="Demo key" hint="Asked once, then saved in this browser">
                 <input className="input" type="password" value={demoKey} onChange={(e) => setDemoKey(e.target.value)} />
               </Field>
             )}
