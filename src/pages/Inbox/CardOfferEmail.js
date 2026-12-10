@@ -1,11 +1,11 @@
 import React from 'react';
 import CitiCardArt from '../../components/CitiCardArt/CitiCardArt';
 import { CARD_OFFER, CARD_PROFILE, AUSTIN_IMAGE, fmt } from '../AAdvantage/data';
-import { math, PLATINUM, QUESTIONS } from './emailAgent';
+import { math, PLATINUM } from './emailAgent';
 
 // AAdvantage co-brand acquisition email, modelled on the production Citi template (650px, #ebeff0 frame,
 // navy member band, miles table), personalized for Maya. It's an outbound marketing email that invites
-// a reply: the concierge note up top and the "Ask me" links hand off to a real conversation in the thread.
+// a reply: a personal note from the concierge sits above the template, and replies go to the concierge.
 
 const Sup = ({ children = '®' }) => <sup className="aae-sup">{children}</sup>;
 const R = () => <Sup />;
@@ -37,26 +37,31 @@ const ApplyButton = ({ big, label = 'Apply now' }) => (
   <a href={CARD_OFFER.applyUrl} target="_blank" rel="noreferrer" className={`aae-cta ${big ? 'is-big' : ''}`}>{label}</a>
 );
 
-// "Ask me" link: in a real email this is a mailto: reply with the question prefilled.
-const Ask = ({ q, onAsk }) => (
-  <button type="button" className="aae-ask" onClick={() => onAsk?.(q.text)}>
-    <Icon name="reply" className="w-4 h-4" /> {q.label}
-  </button>
-);
-
 const ConciergeMark = ({ size = 44 }) => (
   <span className="aae-mark" style={{ width: size, height: size }} aria-hidden="true">
     <img src="/irop/aa-logo.png" alt="" />
   </span>
 );
 
-const CardOfferEmail = ({ ctx, note, onAsk }) => {
+const CardOfferEmail = ({ ctx, intro, onReply }) => {
   const m = math(ctx);
   const masked = `${ctx.member.number.slice(0, 3)}****`;
   const name = `${ctx.member.firstName} ${ctx.member.lastName}`;
   const flightPct = (m.flightLp / PLATINUM) * 100;
   return (
-    <div className="aae">
+    <div className="aae-wrap">
+      {/* personal note from the concierge, written above the designed email */}
+      <div className="aae-intro">
+        {intro.map((p) => (Array.isArray(p)
+          ? <ul key={p[0]}>{p.map((li) => <li key={li}>{li}</li>)}</ul>
+          : <p key={p}>{p}</p>))}
+        <div className="aae-intro-sig">
+          <ConciergeMark size={36} />
+          <div><b>Your AAdvantage<R /> Concierge</b><span>American Airlines</span></div>
+        </div>
+      </div>
+
+      <div className="aae">
       <div className="aae-pre">
         <span>Your numbers inside, plus first checked bag free on domestic American itineraries</span>
         <a href={CARD_OFFER.applyUrl} target="_blank" rel="noreferrer">View on the web</a>
@@ -71,30 +76,11 @@ const CardOfferEmail = ({ ctx, note, onAsk }) => {
           </div>
         </div>
 
-        {/* note from the concierge: the conversational hook */}
-        <section className="aae-note" aria-label="A note from your AAdvantage Concierge">
-          <div className="flex items-center gap-3">
-            <ConciergeMark />
-            <div>
-              <p className="aae-note-kicker">Your AAdvantage<R /> Concierge</p>
-              <p className="aae-note-sub">Following up on our chat on aa.com</p>
-            </div>
-          </div>
-          {note.map((p) => <p key={p} className="aae-note-p">{p}</p>)}
-          <div className="aae-note-reply">
-            <p><b>Questions? Just reply to this email.</b> I’ll answer right here, with your account in front of me.</p>
-            <div className="aae-asks">
-              {QUESTIONS.map((q) => <Ask key={q.label} q={q} onAsk={onAsk} />)}
-            </div>
-          </div>
-        </section>
-
         {/* hero */}
         <div className="aae-hero">
           <img src={AUSTIN_IMAGE} alt="" className="aae-hero-img" />
           <div className="aae-hero-shade" />
           <div className="aae-hero-copy">
-            <span className="aae-hero-tag">Picked for {ctx.member.firstName}</span>
             <p className="aae-hero-h">Earn {fmt(CARD_OFFER.bonusMiles)}<br />AAdvantage<R /> bonus miles</p>
             <p className="aae-hero-s">After {CARD_OFFER.spendShort} in purchases</p>
             <div className="mt-6"><ApplyButton /></div>
@@ -176,9 +162,9 @@ const CardOfferEmail = ({ ctx, note, onAsk }) => {
           <div>
             <p className="aae-talk-h">Not sure yet? Let’s talk it through.</p>
             <p>Reply to this email with any question. Your AAdvantage<R /> Concierge reads every reply and answers in this thread, using your AAdvantage<R /> account.</p>
-            <div className="aae-asks">
-              {QUESTIONS.map((q) => <Ask key={q.label} q={q} onAsk={onAsk} />)}
-            </div>
+            <button type="button" className="aae-ask" onClick={onReply}>
+              <Icon name="reply" className="w-4 h-4" /> Reply to your Concierge
+            </button>
           </div>
         </section>
 
@@ -219,6 +205,7 @@ const CardOfferEmail = ({ ctx, note, onAsk }) => {
         <p>This email has been sent on behalf of American Airlines. For all inquiries about American Airlines or the AAdvantage<R /> program, visit aa.com/contactaa or contact us in writing at American Airlines, 1 Skyview Dr., Fort Worth, TX 76155-2503.</p>
         <p><b className="text-[#666]">one</b>world<R /> is a registered trademark of <b className="text-[#666]">one</b>world Alliance, LLC. © 2026 American Airlines, Inc. All rights reserved.</p>
         <p className="text-[#9aa5ae]">CITIV6{masked}1226 · Demo content, all member data is fictional.</p>
+      </div>
       </div>
     </div>
   );

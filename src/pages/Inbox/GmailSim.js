@@ -66,10 +66,18 @@ const Avatar = ({ who, size = 40 }) =>
     ? <img src={MAYA_PHOTO} alt="" className="gm-av" style={{ width: size, height: size }} />
     : <img src="/irop/aa-logo.png" alt="" className="gm-av is-brand" style={{ width: size, height: size }} />;
 
-const IconBtn = ({ label, icon: Ico, onClick }) => (
-  <button type="button" className="gm-ib" aria-label={label} title={label} onClick={onClick}>
+// Icon button with a Gmail-style tooltip (data-tip, styled in gmail.css).
+const IconBtn = ({ label, icon: Ico, onClick, className = '', pressed }) => (
+  <button type="button" className={`gm-ib ${className}`} aria-label={label} data-tip={label} onClick={onClick} aria-pressed={pressed}>
     <Ico />
   </button>
+);
+
+const Sparkle = () => (
+  <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" aria-hidden="true">
+    <defs><linearGradient id="gm-gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#1a73e8" /><stop offset=".6" stopColor="#8e5cf7" /><stop offset="1" stopColor="#e8618c" /></linearGradient></defs>
+    <path fill="url(#gm-gem)" d="M12 2c.4 4.9 5.1 9.6 10 10-4.9.4-9.6 5.1-10 10-.4-4.9-5.1-9.6-10-10 4.9-.4 9.6-5.1 10-10z" />
+  </svg>
 );
 
 const Verified = () => (
@@ -138,11 +146,11 @@ const MeBody = ({ text, prev, ctx }) => (
 
 /* ---------------- thread view ---------------- */
 
-const MessageHead = ({ entry, msg, open, onToggle, ctx }) => {
+const MessageHead = ({ entry, msg, open, onToggle, ctx, starred, onStar, onReply }) => {
   const me = entry.from === 'me';
   const sender = senderOf(entry, ctx);
   return (
-    <div className={`gm-mh ${open ? '' : 'is-collapsed'}`} onClick={onToggle} role="button" tabIndex={0}
+    <div className={`gm-mh ${open ? '' : 'is-collapsed'} ${entry.unread ? 'is-unread' : ''}`} onClick={onToggle} role="button" tabIndex={0}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}
       aria-expanded={open}>
       <Avatar who={me ? 'me' : 'brand'} />
@@ -165,9 +173,9 @@ const MessageHead = ({ entry, msg, open, onToggle, ctx }) => {
         <span>{clock(entry.at)}{open ? ` (${ago(entry.at)})` : ''}</span>
         {open && (
           <span className="flex items-center" onClick={(e) => e.stopPropagation()}>
-            <IconBtn label="Not starred" icon={G.StarO} />
+            <IconBtn label={starred ? 'Starred' : 'Not starred'} icon={starred ? G.Star : G.StarO} onClick={onStar} pressed={starred} className={starred ? 'is-star' : ''} />
             <IconBtn label="Add reaction" icon={G.Smile} />
-            <IconBtn label="Reply" icon={G.Reply} />
+            <IconBtn label="Reply" icon={G.Reply} onClick={onReply} />
             <IconBtn label="More" icon={G.More} />
           </span>
         )}
@@ -219,14 +227,14 @@ const Composer = ({ value, onChange, onSend, onDiscard }) => {
   );
 };
 
-const Toolbar = ({ onBack, pos }) => (
+const Toolbar = ({ onBack, pos, onUnread }) => (
   <div className="gm-toolbar">
     <IconBtn label="Back to Inbox" icon={G.Back} onClick={onBack} />
     <IconBtn label="Archive" icon={G.Archive} />
     <IconBtn label="Report spam" icon={G.Report} />
     <IconBtn label="Delete" icon={G.Trash} />
     <span className="gm-sep" />
-    <IconBtn label="Mark as unread" icon={G.Mail} />
+    <IconBtn label="Mark as unread" icon={G.Mail} onClick={onUnread || onBack} />
     <IconBtn label="Snooze" icon={G.Clock} />
     <span className="gm-sep" />
     <IconBtn label="Move to" icon={G.Label} />
@@ -238,13 +246,18 @@ const Toolbar = ({ onBack, pos }) => (
   </div>
 );
 
-const ThreadView = ({ ctx, thread, expanded, setExpanded, draft, setDraft, onSend, waiting, onBack }) => {
+const ThreadView = ({ ctx, thread, expanded, setExpanded, draft, setDraft, onSend, waiting, onBack, onUnread, onOpenMsg }) => {
+  const [stars, setStars] = useState({});
   const last = thread[thread.length - 1];
+  // Gmail opens the newest message you've read; unread replies wait, collapsed and bold, until clicked.
+  const latestRead = [...thread].reverse().find((t) => !t.unread);
+  const isOpen = (t) => expanded[t.id] ?? t.id === latestRead?.id;
   const lastMsg = last.from !== 'me' ? messageFor(last.kind, ctx) : null;
-  const smart = !waiting && draft === null && lastMsg?.smartReplies?.length ? lastMsg.smartReplies : [];
+  const smart = !waiting && draft === null && !last.unread && isOpen(last) && lastMsg?.smartReplies?.length ? lastMsg.smartReplies : [];
+  const reply = () => setDraft((d) => d ?? '');
   return (
     <div>
-      <Toolbar onBack={onBack} pos={1} />
+      <Toolbar onBack={onBack} onUnread={onUnread} pos={1} />
       <div className="gm-thread">
         <div className="gm-subject">
           <h1>{SUBJECT}</h1>
@@ -256,18 +269,26 @@ const ThreadView = ({ ctx, thread, expanded, setExpanded, draft, setDraft, onSen
 
         {thread.map((entry, i) => {
           const msg = entry.from === 'me' ? null : messageFor(entry.kind, ctx);
-          // Last message open; the marketing email stays open until the thread gets long.
-          const open = expanded[entry.id] ?? (i === thread.length - 1 || (entry.kind === 'offer' && thread.length < 3));
-          const toggle = () => setExpanded((x) => ({ ...x, [entry.id]: !open }));
+          const open = isOpen(entry);
+          const toggle = () => {
+            if (entry.unread) {
+              // Keep what's already open where it is, then open the new reply.
+              setExpanded((x) => ({ ...x, ...(latestRead ? { [latestRead.id]: isOpen(latestRead) } : {}), [entry.id]: true }));
+              onOpenMsg(entry.id);
+            } else {
+              setExpanded((x) => ({ ...x, [entry.id]: !open }));
+            }
+          };
           const prev = thread[i - 1];
           return (
             <article key={entry.id} id={`msg-${entry.id}`} className={`gm-msg ${open ? 'is-open' : ''} ${i > 0 ? 'is-new' : ''}`}>
-              <MessageHead entry={entry} msg={msg} open={open} onToggle={toggle} ctx={ctx} />
+              <MessageHead entry={entry} msg={msg} open={open} onToggle={toggle} ctx={ctx}
+                starred={!!stars[entry.id]} onStar={() => setStars((x) => ({ ...x, [entry.id]: !x[entry.id] }))} onReply={reply} />
               {open && (
                 <div className="gm-msg-body">
                   {entry.from === 'me' && <MeBody text={entry.text} prev={prev} ctx={ctx} />}
                   {entry.kind === 'offer' && (
-                    <div className="gm-html"><CardOfferEmail ctx={ctx} note={msg.note} onAsk={(t) => setDraft(t)} /></div>
+                    <div className="gm-html"><CardOfferEmail ctx={ctx} intro={msg.intro} onReply={reply} /></div>
                   )}
                   {msg?.paragraphs && <ReplyBody msg={msg} ctx={ctx} prev={prev} />}
                 </div>
@@ -281,16 +302,16 @@ const ThreadView = ({ ctx, thread, expanded, setExpanded, draft, setDraft, onSen
         ) : (
           <div className="gm-replies">
             {smart.length > 0 && (
-              <div className="gm-smart">
+              <div className="gm-smart" aria-label="Suggested replies">
                 {smart.map((s) => (
-                  <button key={s.label} type="button" onClick={() => setDraft(s.text)}>{s.label}</button>
+                  <button key={s.label} type="button" onClick={() => setDraft(s.text)}><Sparkle /> {s.label}</button>
                 ))}
               </div>
             )}
             <div className="flex gap-3">
-              <button type="button" className="gm-rf" onClick={() => setDraft('')}><G.Reply className="w-5 h-5" /> Reply</button>
+              <button type="button" className="gm-rf" onClick={reply}><G.Reply className="w-5 h-5" /> Reply</button>
               <button type="button" className="gm-rf"><G.Forward className="w-5 h-5" /> Forward</button>
-              <button type="button" className="gm-rf is-icon" aria-label="Add reaction"><G.Smile className="w-5 h-5" /></button>
+              <button type="button" className="gm-rf is-icon" aria-label="Add reaction" data-tip="Add reaction"><G.Smile className="w-5 h-5" /></button>
             </div>
           </div>
         )}
@@ -500,8 +521,8 @@ const GmailSim = () => {
     if (!pending) return undefined;
     const id = setTimeout(() => {
       const inThread = viewRef.current.name === 'thread';
-      const entry = { id: `${pending.kind}-${pending.due}`, kind: pending.kind, from: pending.kind === 'offer' ? 'brand' : 'agent', at: Date.now() };
-      setInbox((b) => (b.pending ? { ...b, pending: null, delivered: true, read: inThread, thread: [...b.thread, entry] } : b));
+      const entry = { id: `${pending.kind}-${pending.due}`, kind: pending.kind, from: 'agent', at: Date.now(), unread: true };
+      setInbox((b) => (b.pending ? { ...b, pending: null, delivered: true, read: false, thread: [...b.thread, entry] } : b));
       const msg = messageFor(pending.kind, ctxRef.current);
       // Like a real Gmail tab: a desktop notification only when you're not already reading the thread.
       if (!inThread) {
@@ -517,10 +538,12 @@ const GmailSim = () => {
   // Bring each new message into view.
   const count = inbox.thread.length;
   const lastId = inbox.thread[count - 1]?.id;
+  const lastFromMe = inbox.thread[count - 1]?.from === 'me';
   useEffect(() => {
     if (view.name !== 'thread' || count < 2 || !lastId) return;
-    document.getElementById(`msg-${lastId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [lastId, count, view.name]);
+    // Your sent reply scrolls to the top; a new incoming reply just slides into view below it.
+    document.getElementById(`msg-${lastId}`)?.scrollIntoView({ behavior: 'smooth', block: lastFromMe ? 'start' : 'nearest' });
+  }, [lastId, count, view.name, lastFromMe]);
 
   // Scroll the composer into view when a reply is started.
   const composing = draft !== null;
@@ -528,13 +551,28 @@ const GmailSim = () => {
     if (composing) document.getElementById('gm-composer')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [composing]);
 
+  // Opening the conversation from the inbox marks it read and opens the new messages, like Gmail.
   const openThread = () => {
     if (!inbox.thread.length) return;
     setView({ name: 'thread' });
     setFresh(false);
     setNotif(null);
-    setInbox({ read: true });
-    document.querySelector('.gm-main')?.scrollTo({ top: 0 });
+    const unreadIds = inbox.thread.filter((t) => t.unread).map((t) => t.id);
+    if (unreadIds.length) setExpanded((x) => ({ ...x, ...Object.fromEntries(unreadIds.map((id) => [id, true])) }));
+    setInbox((b) => ({ ...b, read: true, thread: b.thread.map((t) => (t.unread ? { ...t, unread: false } : t)) }));
+    later(() => {
+      const el = unreadIds.length && document.getElementById(`msg-${unreadIds[0]}`);
+      if (el) el.scrollIntoView({ block: 'start' });
+      else document.querySelector('.gm-main')?.scrollTo({ top: 0 });
+    }, 0);
+  };
+  const openMsg = (id) => setInbox((b) => {
+    const thread = b.thread.map((t) => (t.id === id ? { ...t, unread: false } : t));
+    return { ...b, thread, read: !thread.some((t) => t.unread) };
+  });
+  const markUnread = () => {
+    setInbox({ read: false });
+    setView({ name: 'list' });
   };
   const backToList = () => setView({ name: 'list' });
 
@@ -626,6 +664,8 @@ const GmailSim = () => {
               onSend={send}
               waiting={!!inbox.pending}
               onBack={backToList}
+              onUnread={markUnread}
+              onOpenMsg={openMsg}
             />
           ) : view.name === 'simple' ? (
             <SimpleView row={view.row} onBack={backToList} />

@@ -33,20 +33,31 @@ const reply = (label, text) => ({ label, text });
 // Questions Maya can ask, offered as smart replies and as "Ask me" links inside the marketing email.
 export const QUESTIONS = [
   reply('Would this help me keep Platinum?', 'Thanks for sending this. Would the card actually help me keep Platinum next year? And is it worth the $99 after the first year?'),
+  reply('How would I use it?', 'How would I actually use the card day to day to get the most out of it?'),
   reply('Is it worth the $99 fee?', 'Is the card worth the $99 annual fee after the first year, for how I travel?'),
 ];
 
-export const offerMessage = (ctx) => ({
-  kind: 'offer',
-  sender: BRAND,
-  replyTo: AGENT.email,
-  snippet: `${ctx.member.firstName}, as promised, here’s the card we talked about on aa.com. Earn ${fmt(CARD_OFFER.bonusMiles)} bonus miles…`,
-  note: [
-    `Hi ${ctx.member.firstName}, it’s your AAdvantage® Concierge. As promised in our chat on aa.com this morning, here’s the card I mentioned.`,
-    'I’ve added your own numbers below: your miles after the bonus, and what it would take to keep Platinum next year.',
-  ],
-  smartReplies: [...QUESTIONS, reply('Thanks!', 'Thanks!')],
-});
+export const offerMessage = (ctx) => {
+  const m = math(ctx);
+  return {
+    kind: 'offer',
+    sender: BRAND,
+    replyTo: AGENT.email,
+    snippet: `Hi ${ctx.member.firstName}, as promised in our chat on aa.com, here’s the card offer I mentioned. I pulled a few numbers from your account…`,
+    // Personal note from the concierge, above the designed email.
+    intro: [
+      `Hi ${ctx.member.firstName},`,
+      'As promised in our chat on aa.com this morning, here’s the card offer I mentioned. I pulled a few numbers from your account so you can see what it would mean for you:',
+      [
+        `You’ve earned ${fmt(m.flightLp)} Loyalty Points from flights in the last 12 months. Platinum takes ${fmt(PLATINUM)}, so you’re ${fmt(m.gap)} short.`,
+        `You paid $${CARD_PROFILE.paidBagTotal} in checked bag fees on ${CARD_PROFILE.paidBagTrips} Chicago–Austin round trips this year.`,
+        `With the ${fmt(CARD_OFFER.bonusMiles)}-mile bonus, your balance would go from ${fmt(m.miles)} to ${fmt(m.total)} miles.`,
+      ],
+      'The full offer is below. Questions? Just reply to this email and I’ll answer right here.',
+    ],
+    smartReplies: [...QUESTIONS, reply('Thanks!', 'Thanks!')],
+  };
+};
 
 export const answerMessage = (ctx) => {
   const m = math(ctx);
@@ -59,7 +70,8 @@ export const answerMessage = (ctx) => {
       'Short answer: yes, for the way you fly.',
       `**Keeping Platinum.** You earned about ${fmt(m.flightLp)} Loyalty Points from flights over the last 12 months. Platinum takes ${fmt(PLATINUM)}, so you’d need about ${fmt(m.gap)} more. On this card, every mile you earn is also a Loyalty Point, so roughly $${fmt(m.monthly)} a month of everyday spending closes the gap. Dining, gas and American purchases earn 2 per $1, so it’s less if more of your spending lands there.`,
       `**The $99.** It’s $0 the first year. After that, your first checked bag is free on domestic American trips. You paid for a bag on ${CARD_PROFILE.paidBagTrips} Chicago–Austin round trips this year, $${CARD_PROFILE.paidBagTotal} in total, so the card covers its fee on bags alone.`,
-      `**The bonus.** ${fmt(CARD_OFFER.bonusMiles)} bonus miles after ${CARD_OFFER.spendShort}. With the ${fmt(m.miles)} miles you have now, that’s ${fmt(m.total)}.`,
+      `**The bonus.** ${fmt(CARD_OFFER.bonusMiles)} bonus miles after ${CARD_OFFER.spendShort}. With the ${fmt(m.miles)} miles you have now, that’s ${fmt(m.total)}, enough for a round trip to Europe in Main Cabin with plenty left over.`,
+      '**How I’d use it.** Make it your everyday card for groceries, dining and gas, and book your American flights with it, including your Austin trips. Set up autopay so you never pay interest, and check your Loyalty Points in the American app as they add up.',
       'Want me to send your personal application link? It takes about 5 minutes, and Citi shows whether you’re pre-qualified before anything touches your credit score.',
     ],
     smartReplies: [

@@ -122,7 +122,7 @@
 .gm-rail hr { width: 20px; border: 0; border-top: 1px solid #c4c7c5; margin: 0; }
 
 /* thread */
-.gm-thread { padding: 0 24px 40px 72px; max-width: 1100px; }
+.gm-thread { padding: 0 24px 40px 72px; }
 .gm-subject { display: flex; align-items: center; gap: 10px; padding: 18px 0 14px; margin-left: -2px; }
 .gm-subject h1 { font-family: 'Google Sans', Roboto, sans-serif; font-size: 22px; font-weight: 400; color: #1f1f1f; line-height: 28px; }
 .gm-label { font-size: 12px; background: #ddd; color: #444; border-radius: 4px; padding: 1px 4px 1px 6px; white-space: nowrap; }
@@ -154,6 +154,8 @@
 .gm-snap ul { margin: 0; padding-left: 18px; color: #36495a; font-size: 13px; }
 
 .gm-html { margin-left: -56px; padding-top: 4px; }
+.gm-html .aae-wrap { width: 690px; max-width: 100%; margin: 0 auto; }
+.gm-html .aae { max-width: none; }
 
 .gm-writing { display: flex; align-items: center; gap: 10px; padding: 14px 0 4px; color: #5e5e5e; font-size: 13px; margin-left: -56px; }
 .gm-dots { display: inline-flex; gap: 3px; }
@@ -373,3 +375,35 @@
 
 .aae-legal { width: 650px; max-width: 100%; margin: 0 auto; padding: 18px 25px 0; font-size: 11px; line-height: 16px; color: #627a88; }
 .aae-legal p { margin-bottom: 10px; }
+
+/* Gmail tooltips */
+.gm-ib, .gm [data-tip] { position: relative; }
+.gm [data-tip]:hover::after, .gm [data-tip]:focus-visible::after {
+  content: attr(data-tip); position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%);
+  background: #3c4043; color: #fff; font: 500 12px/16px 'Google Sans', Roboto, sans-serif; letter-spacing: .2px;
+  padding: 4px 8px; border-radius: 4px; white-space: nowrap; pointer-events: none; z-index: 30;
+  opacity: 0; animation: gm-tip .1s .45s forwards;
+}
+@keyframes gm-tip { to { opacity: .95; } }
+.gm-ib.is-star { color: #f4b400; }
+
+/* unread reply waiting in the thread */
+.gm-mh.is-unread { background: #fff; }
+.gm-mh.is-unread .gm-mh-name { font-weight: 700; }
+.gm-mh.is-unread .gm-mh-snip { color: #1f1f1f; font-weight: 500; }
+.gm-mh.is-unread .gm-mh-r { color: #1f1f1f; font-weight: 700; }
+.gm-msg.is-new .gm-mh.is-unread { animation: gm-unread 2.2s ease-out; }
+@keyframes gm-unread { 0% { background: #e8f0fe; } 100% { background: #fff; } }
+.gm-mh.is-collapsed:hover { background: #f8f9fa; }
+
+/* Gemini suggested replies */
+.gm-smart button { display: inline-flex; align-items: center; gap: 8px; border-radius: 18px; }
+
+/* personal note above the designed email */
+.aae-intro { font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 21px; color: #222; padding: 4px 20px 22px; }
+.aae-intro p { margin: 0 0 12px; }
+.aae-intro ul { margin: 0 0 12px; padding-left: 22px; list-style: disc; }
+.aae-intro li { margin-bottom: 4px; }
+.aae-intro-sig { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 13px; color: #5f6368; }
+.aae-intro-sig b { display: block; color: #00467f; }
+.aae-intro-sig span { display: block; }
