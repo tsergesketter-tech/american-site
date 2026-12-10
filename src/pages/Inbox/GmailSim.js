@@ -3,6 +3,7 @@ import { useMember } from '../../context/MemberContext';
 import CardOfferEmail, { LinkCard } from './CardOfferEmail';
 import { SUBJECT, BRAND, AGENT, messageFor, nextAgentKind, REPLY_MS, ARRIVAL_MS } from './emailAgent';
 import * as G from './GmailIcons';
+import { TRIP } from '../AAdvantage/data';
 import './gmail.css';
 
 // Gmail simulator: Maya's inbox after she asks the aa.com concierge to email her about the card.
@@ -25,17 +26,27 @@ const rich = (s) => s.split(/(\*\*[^*]+\*\*)/).map((p, i) => (p.startsWith('**')
 
 // The rest of Maya's inbox. Fictional senders and content.
 const OTHER_ROWS = [
-  { id: 'trip', from: 'American Airlines', email: 'no-reply@info.email.aa.com', subject: 'Your trip confirmation (KXPQ7M)', snippet: 'Chicago to Austin · Fri, Dec 4 · AA 2307 departs ORD 7:05 AM. Check in opens 24 hours before departure.', time: '8:02 AM', unread: true, label: 'Travel' },
-  { id: 'cal', from: 'Google Calendar', email: 'calendar-notification@google.com', subject: 'Reminder: AA 2307 ORD → AUS', snippet: 'Fri Dec 4, 2026 7:05am – 10:12am (CST) · Maya Torres', time: '7:30 AM' },
-  { id: 'priya', from: 'Priya Shah', email: 'priya.shah@example.com', subject: 'Re: Austin dinner Friday?', snippet: 'Yes! Let’s do 8pm on South Congress. I’ll grab a table for four, text me when you land.', time: 'Dec 1', unread: true, star: true },
-  { id: 'path', from: 'American Airlines AAdvantage', email: 'AAdvantage@loyalty.ms.aa.com', subject: 'Maya, your path to Platinum', snippet: 'You’re a few thousand Loyalty Points from AAdvantage Platinum®. Here are a few ways to get there.', time: 'Dec 1' },
-  { id: 'hotel', from: 'Hotel San Jacinto', email: 'stay@hotelsanjacinto.example.com', subject: 'Your South Congress stay is almost here', snippet: 'We can’t wait to welcome you, Maya. Early check-in requests can be made by replying to this email.', time: 'Dec 1', label: 'Travel' },
-  { id: 'lib', from: 'Chicago Public Library', email: 'notices@library.example.org', subject: 'Your hold is ready for pickup', snippet: 'An item you requested is ready at the Lincoln Park branch through Dec 8.', time: 'Nov 30' },
-  { id: 'kim', from: 'Kim Alvarez', email: 'kim.alvarez@example.com', subject: 'Q4 offsite deck, final', snippet: 'Attached the final version. Thanks everyone for the edits this week, see you in Austin.', time: 'Nov 30', attach: 'Q4 offsite.pdf', label: 'Work' },
-  { id: 'ventra', from: 'Ventra', email: 'receipts@ventra.example.com', subject: 'Your Ventra receipt', snippet: 'Thanks for your purchase. Transit value added: $20.00.', time: 'Nov 29', label: 'Receipts' },
-  { id: 'morning', from: 'The Morning Brief', email: 'hello@morningbrief.example.com', subject: 'Five things to know this week', snippet: 'Good morning. Here’s what we’re watching as December begins.', time: 'Nov 29' },
-  { id: 'run', from: 'Lakefront Runners Club', email: 'club@lakefrontrunners.example.org', subject: 'Saturday 10K moved to 8 AM', snippet: 'Heads up, the start time moved up an hour because of the forecast.', time: 'Nov 28' },
-  { id: 'li', from: 'LinkedIn', email: 'messages-noreply@linkedin.com', subject: 'You appeared in 14 searches this week', snippet: 'See who’s looking at your profile and how you compare.', time: 'Nov 27' },
+  { id: 'trip', from: 'American Airlines', email: 'no-reply@info.email.aa.com', subject: `Your trip confirmation (${TRIP.locator})`, snippet: `Chicago to Austin · ${TRIP.date} · AA 2307 departs ORD 7:05 AM. Check in opens 24 hours before departure.`, time: '8:02 AM', unread: true, label: 'Travel' },
+  { id: 'cal', from: 'Google Calendar', email: 'calendar-notification@google.com', subject: 'Reminder: AA 2307 ORD → DFW, AA 1931 DFW → AUS', snippet: 'Fri Dec 4, 2026 7:05am – 12:20pm (CST) · Maya Torres', time: '7:30 AM',
+    body: ['**Flight to Austin (AA 2307 / AA 1931)**', 'Friday, December 4, 2026 · 7:05am – 12:20pm (Central Time)', 'O’Hare International Airport (ORD), Terminal 3', 'Confirmation: KXPQ7M · Seats 14C and 9F', 'Reminder: 2 days before. You’re receiving this email because you set a reminder for this event in Google Calendar.'] },
+  { id: 'priya', from: 'Priya Shah', email: 'priya.shah@example.com', subject: 'Re: Austin dinner Friday?', snippet: 'Yes! Let’s do 8pm on South Congress. I’ll grab a table for four, text me when you land.', time: 'Dec 1', unread: true, star: true,
+    body: ['Yes! Let’s do 8pm on South Congress. I’ll grab a table for four, text me when you land.', 'Dev and Sam are in too. Sam wants tacos, I’m voting for the patio place we went to last spring, so we may have to arm wrestle.', 'So excited you’re finally coming down!', 'P'] },
+  { id: 'path', from: 'American Airlines AAdvantage', email: 'AAdvantage@loyalty.ms.aa.com', subject: 'Maya, your path to Platinum', snippet: 'You’re a few thousand Loyalty Points from AAdvantage Platinum®. Here are a few ways to get there.', time: 'Dec 1',
+    body: ['Hello, Maya,', 'You’re closer than you think to **AAdvantage Platinum®** status. Every flight, hotel stay, car rental and eligible card purchase earns Loyalty Points.', '• Fly American and our oneworld® partners\n• Book hotels and cars through AAdvantage Hotels™ and Cars\n• Shop through the AAdvantage eShopping℠ portal\n• Earn on everyday spending with a Citi® / AAdvantage® card', 'Track your progress any time on aa.com or in the American app.', 'American Airlines AAdvantage®'] },
+  { id: 'hotel', from: 'Hotel San Jacinto', email: 'stay@hotelsanjacinto.example.com', subject: 'Your South Congress stay is almost here', snippet: 'We can’t wait to welcome you, Maya. Early check-in requests can be made by replying to this email.', time: 'Dec 1', label: 'Travel',
+    body: ['Hi Maya,', 'We can’t wait to welcome you to South Congress. Your room is booked for **Fri, Dec 4 – Sun, Dec 6**.', 'Check-in is from 3:00 PM. If you’re arriving earlier, reply to this email and we’ll do our best to have your room ready. Bags can be dropped at the front desk any time.', 'The pool bar is open until 10 PM, and our team is happy to point you to the best live music on the street that night.', 'See you soon,\nThe Hotel San Jacinto team'] },
+  { id: 'lib', from: 'Chicago Public Library', email: 'notices@library.example.org', subject: 'Your hold is ready for pickup', snippet: 'An item you requested is ready at the Lincoln Park branch through Dec 8.', time: 'Nov 30',
+    body: ['Dear Maya Torres,', 'The following item is ready for pickup at **Lincoln Park Branch**:', '“The Overstory” by Richard Powers', 'It will be held for you through Tuesday, December 8. Bring your library card or photo ID.', 'Chicago Public Library'] },
+  { id: 'kim', from: 'Kim Alvarez', email: 'kim.alvarez@example.com', subject: 'Q4 offsite deck, final', snippet: 'Attached the final version. Thanks everyone for the edits this week, see you in Austin.', time: 'Nov 30', attach: 'Q4 offsite.pdf', label: 'Work',
+    body: ['Hi all,', 'Attached the final version. Thanks everyone for the edits this week, see you in Austin.', 'Agenda is on slide 3. We kick off Friday at 2 PM at the venue, so if you’re flying in that morning you’ll have time to drop bags first.', 'Kim'] },
+  { id: 'ventra', from: 'Ventra', email: 'receipts@ventra.example.com', subject: 'Your Ventra receipt', snippet: 'Thanks for your purchase. Transit value added: $20.00.', time: 'Nov 29', label: 'Receipts',
+    body: ['Thanks for your purchase.', '**Transit value added:** $20.00\n**Card:** Ventra card ending 4471\n**Date:** Nov 29, 2026, 8:12 AM', 'Your new balance is $26.25. Manage your account at ventrachicago.com.'] },
+  { id: 'morning', from: 'The Morning Brief', email: 'hello@morningbrief.example.com', subject: 'Five things to know this week', snippet: 'Good morning. Here’s what we’re watching as December begins.', time: 'Nov 29',
+    body: ['Good morning. Here’s what we’re watching as December begins.', '**1. Holiday travel peaks.** Airports expect one of their busiest weeks of the year. Leave extra time.', '**2. Rates hold steady.** Economists expect no change at this month’s meeting.', '**3. Snow in the forecast.** The Midwest could see its first real snowfall by the weekend.', '**4. Gift guides are here.** Our picks under $50 are below.', '**5. One good read.** Why everyone’s suddenly into long-distance walking.'] },
+  { id: 'run', from: 'Lakefront Runners Club', email: 'club@lakefrontrunners.example.org', subject: 'Saturday 10K moved to 8 AM', snippet: 'Heads up, the start time moved up an hour because of the forecast.', time: 'Nov 28',
+    body: ['Heads up, the start time moved up an hour because of the forecast.', 'We’ll meet at the Fullerton Ave. lakefront entrance at **7:45 AM** for an 8:00 start. Coffee after at the usual spot.', 'Layer up and see you out there!'] },
+  { id: 'li', from: 'LinkedIn', email: 'messages-noreply@linkedin.com', subject: 'You appeared in 14 searches this week', snippet: 'See who’s looking at your profile and how you compare.', time: 'Nov 27',
+    body: ['Maya, you appeared in 14 searches this week.', 'People from 6 companies found you through searches for titles like “Product Marketing Manager.”', 'See all searches →'] },
 ];
 const LABEL_COLORS = { Travel: '#16a765', Receipts: '#4986e7', Work: '#f691b2' };
 const LETTER_COLORS = ['#5f6368', '#1a73e8', '#188038', '#a142f4', '#e37400', '#d93025'];
@@ -288,6 +299,36 @@ const ThreadView = ({ ctx, thread, expanded, setExpanded, draft, setDraft, onSen
   );
 };
 
+// Branded itinerary email for the Austin trip, built from the same trip data as aa.com.
+const TripEmail = () => (
+  <div className="gm-trip">
+    <div className="gm-trip-head">
+      <img src="/logos/logo-american-short-header.png" alt="American Airlines" />
+      <span>Confirmation code <b>{TRIP.locator}</b></span>
+    </div>
+    <div className="gm-trip-hero">
+      <p className="gm-trip-k">Your trip is confirmed</p>
+      <p className="gm-trip-t">{TRIP.title}</p>
+      <p className="gm-trip-d">{TRIP.date} · {TRIP.countdown}</p>
+    </div>
+    {TRIP.segments.map((seg) => (
+      <div key={seg.id} className="gm-trip-seg">
+        <div className="gm-trip-fl"><b>{seg.flight}</b><span>{seg.aircraft}</span></div>
+        <div className="gm-trip-route">
+          <div><b>{seg.from}</b><span>{seg.depart}</span><small>{seg.fromCity}</small></div>
+          <div className="gm-trip-line"><span>{seg.duration}</span></div>
+          <div className="text-right"><b>{seg.to}</b><span>{seg.arrive}</span><small>{seg.toCity}</small></div>
+        </div>
+        <div className="gm-trip-meta"><span>Passenger <b>Maya Torres</b></span><span>{seg.cabin}</span><span>Seat <b>{seg.seat}</b></span></div>
+      </div>
+    ))}
+    <div className="gm-trip-foot">
+      <p>Check in opens 24 hours before departure on aa.com or in the American app. Your first checked bag fee applies to this Main Cabin ticket.</p>
+      <span className="gm-trip-btn">Manage trip</span>
+    </div>
+  </div>
+);
+
 // Read-only view for the rest of the inbox.
 const SimpleView = ({ row, onBack }) => (
   <div>
@@ -306,7 +347,13 @@ const SimpleView = ({ row, onBack }) => (
           </div>
           <div className="gm-mh-r"><span>{row.time}</span></div>
         </div>
-        <div className="gm-msg-body"><div className="gm-body"><p>{row.snippet}</p></div></div>
+        <div className="gm-msg-body">
+          {row.id === 'trip' ? <TripEmail /> : (
+            <div className="gm-body">
+              {(row.body || [row.snippet]).map((p) => <p key={p}>{p.split('\n').map((l, i) => <React.Fragment key={i}>{i > 0 && <br />}{rich(l)}</React.Fragment>)}</p>)}
+            </div>
+          )}
+        </div>
       </article>
     </div>
   </div>

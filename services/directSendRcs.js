@@ -81,6 +81,12 @@ async function send({ sendDefinitionId, to, individualId, attributes, messageId 
   if (!individualId) throw fail(400, 'individualId is required (Individual__dlm/{id}).');
 
   const body = { to, individualId, attributes: attributes && typeof attributes === 'object' ? attributes : {} };
+  // The RCS renderer HTML-escapes straight quotes (the phone shows &#39;), so send typographic ones.
+  const c = body.attributes.$content;
+  if (c && typeof c === 'object') {
+    body.attributes.$content = Object.fromEntries(Object.entries(c).map(([k, v]) =>
+      [k, typeof v === 'string' ? v.replace(/'/g, '’').replace(/"/g, '”') : v]));
+  }
   if (messageId) body.messageId = messageId;
   const url = `${base()}/messaging/rcs/v1?sendDefinitionId=${encodeURIComponent(sendDefinitionId)}`;
   return { ...(await call(url, body)), sent: body };

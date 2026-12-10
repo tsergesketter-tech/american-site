@@ -226,6 +226,30 @@
 }
 @keyframes gm-slide { from { transform: translateX(110%); opacity: 0; } to { transform: none; opacity: 1; } }
 
+/* trip confirmation (filler email) */
+.gm-trip { max-width: 600px; border: 1px solid #d0dae0; border-radius: 6px; overflow: hidden; font-family: Arial, Helvetica, sans-serif; color: #36495a; }
+.gm-trip-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; font-size: 13px; }
+.gm-trip-head img { height: 26px; }
+.gm-trip-head b { color: #00467f; letter-spacing: .06em; }
+.gm-trip-hero { background: #00467f; color: #fff; padding: 22px 20px; }
+.gm-trip-k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #9cc6ea; font-weight: 700; }
+.gm-trip-t { font-size: 26px; font-weight: 700; margin-top: 4px; }
+.gm-trip-d { font-size: 14px; color: #dbe8f3; margin-top: 2px; }
+.gm-trip-seg { padding: 16px 20px; border-bottom: 1px solid #e1e7ea; }
+.gm-trip-fl { display: flex; justify-content: space-between; font-size: 13px; color: #627a88; }
+.gm-trip-fl b { color: #00467f; }
+.gm-trip-route { display: flex; align-items: center; gap: 16px; margin: 10px 0; }
+.gm-trip-route > div:not(.gm-trip-line) { display: flex; flex-direction: column; min-width: 110px; }
+.gm-trip-route b { font-size: 26px; color: #36495a; }
+.gm-trip-route span { font-size: 15px; font-weight: 700; }
+.gm-trip-route small { font-size: 12px; color: #627a88; }
+.gm-trip-line { flex: 1; border-top: 2px dotted #9fb2bf; position: relative; text-align: center; }
+.gm-trip-line span { position: relative; top: -10px; background: #fff; padding: 0 8px; font-size: 12px; color: #627a88; font-weight: 400; }
+.gm-trip-meta { display: flex; gap: 20px; font-size: 13px; color: #627a88; }
+.gm-trip-meta b { color: #36495a; }
+.gm-trip-foot { padding: 16px 20px 20px; font-size: 13px; line-height: 19px; background: #f4f6f7; }
+.gm-trip-btn { display: inline-block; margin-top: 12px; background: #0078d2; color: #fff; font-weight: 700; padding: 10px 22px; border-radius: 4px; }
+
 @media (max-width: 1100px) {
   .gm-nav { width: 72px; }
   .gm-nav li button span, .gm-nav li button b, .gm-labels, .gm-back, .gm-brand .gm-word { display: none; }

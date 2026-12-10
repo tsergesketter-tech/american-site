@@ -120,8 +120,9 @@ const ChatThread = ({ variant = 'panel', active = true }) => {
           <div className="cg-msg cg-enter" role="status">
             <Avatar />
             <div className="cg-bubble cg-typing">
-              <span className="cg-dots" aria-hidden="true"><i /><i /><i /></span>
-              {chat.typing.steps.length > 0 ? (
+              {chat.typing.thinking || !chat.typing.steps.length ? (
+                <span className="cg-think"><span className="cg-dots" aria-hidden="true"><i /><i /><i /></span>Thinking…</span>
+              ) : (
                 <ul className="cg-work">
                   {chat.typing.steps.slice(0, chat.typing.done + 1).map((s, i) => (
                     <li key={s} className={i < chat.typing.done ? 'is-done' : ''}>
@@ -129,7 +130,7 @@ const ChatThread = ({ variant = 'panel', active = true }) => {
                     </li>
                   ))}
                 </ul>
-              ) : <span className="sr-only">Concierge is typing</span>}
+              )}
             </div>
           </div>
         )}

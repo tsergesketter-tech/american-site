@@ -8,7 +8,12 @@ import { trackCustomEvent } from '../../../services/salesforceTracking';
 // One concierge conversation, shared by every surface that shows it (trip card inline, side panel).
 // Transcript lives in MemberContext (persisted); transient "agent is working" state lives here.
 
-const STEP_MS = 700;
+// Pacing: a visible "Thinking" beat, then each lookup step, then a short pause before the reply.
+// ?fast shortens everything for rehearsals and screenshots.
+const PACE = new URLSearchParams(window.location.search).has('fast') ? 0.35 : 1;
+const THINK_MS = 1700 * PACE;
+const STEP_MS = 1150 * PACE;
+const SETTLE_MS = 550 * PACE;
 const PAY_MS = 2200;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const track = (name, data) => { try { trackCustomEvent(name, data); } catch { /* beacon not configured */ } };
@@ -45,11 +50,15 @@ export const ChatProvider = ({ children }) => {
 
   const play = useCallback(async (res) => {
     const steps = res.steps || [];
-    setTyping({ steps, done: 0 });
-    await wait(steps.length ? 450 : 700);
-    for (let i = 0; i < steps.length; i += 1) {
-      await wait(STEP_MS); // eslint-disable-line no-await-in-loop
-      setTyping({ steps, done: i + 1 });
+    setTyping({ steps, done: 0, thinking: true });
+    await wait(THINK_MS);
+    if (steps.length) {
+      setTyping({ steps, done: 0 });
+      for (let i = 0; i < steps.length; i += 1) {
+        await wait(STEP_MS); // eslint-disable-line no-await-in-loop
+        setTyping({ steps, done: i + 1 });
+      }
+      await wait(SETTLE_MS);
     }
     setTyping(null);
     setConversation((c) => [...c, { id: uid('a'), role: 'agent', ...res }]);
