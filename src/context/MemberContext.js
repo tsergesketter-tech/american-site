@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { MAYA, TRIP, AUSTIN_STAYS } from '../pages/AAdvantage/data';
 
 // Demo state for the signed-in member. Persists in localStorage so the story survives page loads.
-const KEY = 'aa-demo-member-v1';
+const KEY = 'aa-demo-member-v2';
 
 const initialState = () => ({
   loyaltyPoints: MAYA.loyaltyPoints,

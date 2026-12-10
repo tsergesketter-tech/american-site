@@ -141,7 +141,8 @@
   background: rgba(19,28,36,.82); color: #fff; font-size: .8rem; font-weight: 600;
   padding: .4rem .8rem; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.2);
 }
-.aa-demo-reset:hover { background: #131c24; }
+.aa-demo-reset { opacity: 0; transition: opacity .2s; }
+.aa-demo-reset:hover, .aa-demo-reset:focus-visible { opacity: 1; background: #131c24; }
 .aa-demo-reset:focus-visible { outline: 2px solid var(--aa-link); outline-offset: 2px; }
 
 /* ---------------- Concierge panel ---------------- */
