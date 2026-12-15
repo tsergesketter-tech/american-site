@@ -104,13 +104,13 @@ export const BEATS = [
     act: 0, id: 'cover', view: 'title', title: 'Maya’s trip to Austin',
     kicker: 'American Airlines × Salesforce',
     lines: ['One member, one trip, three channels.', 'Each one knows what happened in the one before.'],
-    say: 'One member, one trip, and three channels that each know what happened in the one before.',
+    say: 'Meet Maya Torres. Every December her college friends meet up for Friendsmas, an early Christmas before everyone heads home. This year it’s Austin. One member, one trip, and three channels that each know what happened in the one before.',
   },
 
   /* ---- Act 1: the trip email, then aa.com ---- */
   d(1, 'inbox-know', '01-inbox', 'Wednesday morning, Maya’s inbox', {
     do: 'Open “Maya, things to know before Austin.”',
-    say: 'Maya’s flying to Austin on Friday. Two days out, American sends the pre-trip email.',
+    say: 'Maya’s flying to Austin on Friday for Friendsmas: dinner on South Congress, the Trail of Lights Saturday. That’s Priya’s plan right there. Two days out, American sends the pre-trip email.',
   }, { bg: '#f6f8fc' }),
   d(1, 'know-email', '02-know-email', 'Things to know before Austin', {
     say: 'Check-in, the ID rules, bags. Personal, but expected.',
@@ -209,7 +209,7 @@ export const BEATS = [
     act: 3, id: 'friday', view: 'title', title: 'Friday, 6:40 AM',
     kicker: 'Chicago O’Hare · heavy snow',
     lines: ['Weather delays AA 2245 again.', 'Maya hasn’t opened the app. American texts her first.'],
-    say: 'Fast forward to Friday, 6:40 in the morning. Maya’s at O’Hare, and Chicago weather has other plans.',
+    say: 'Fast forward to Friday, 6:40 in the morning. Maya’s at O’Hare, the one weekend a year with her friends is today, and Chicago weather has other plans.',
   },
   {
     act: 3, id: 'ops', view: 'ops', title: 'Customer Operations',
@@ -313,7 +313,7 @@ export const BEATS = [
     act: 4, id: 'close', view: 'title', title: 'Maya’s on the 10:15 nonstop.',
     kicker: 'Austin, 1:05 PM',
     lines: ['First, seat 2A. 5,000 miles for the trouble.', 'And Platinum once AA 2245 posts.'],
-    say: 'She never called. She never waited in a line. Every channel knew what happened in the one before.',
+    say: 'She never called. She never waited in a line. She lands at 1:05, hours before dinner on South Congress. Every channel knew what happened in the one before.',
   },
 ];
 

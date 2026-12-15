@@ -48,18 +48,20 @@ const Hero = () => {
       image: 'destinations'
     }
   ];
-  const slides = personalized ? [destinationSlide, ...baseSlides.slice(1)] : baseSlides;
+  // Signed in with the Austin trip: the hero is Austin only, no carousel.
+  const slides = personalized ? [destinationSlide] : baseSlides;
+  const single = slides.length === 1;
 
   useEffect(() => { setCurrentSlide(0); }, [personalized]);
 
   useEffect(() => {
-    if (!isPaused) {
+    if (!isPaused && !single) {
       const interval = setInterval(() => {
         setCurrentSlide((prev) => (prev + 1) % slides.length);
       }, 5000);
       return () => clearInterval(interval);
     }
-  }, [isPaused, slides.length]);
+  }, [isPaused, single, slides.length]);
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % slides.length);
@@ -146,6 +148,7 @@ const Hero = () => {
         </div>
       ))}
 
+      {!single && (<>
       {/* Navigation Controls */}
       <div className="absolute inset-0 flex items-center justify-between px-4 pointer-events-none">
         <button
@@ -198,6 +201,7 @@ const Hero = () => {
           />
         ))}
       </div>
+      </>)}
     </div>
   );
 };
