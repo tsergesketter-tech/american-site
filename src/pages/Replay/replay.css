@@ -1,0 +1,159 @@
+/* /replay: contingency run of the full demo. AA palette: blue #0078d2, navy #0b2b4c, red #c30019. */
+.rp { --blue: #0078d2; --navy: #0b2b4c; --deep: #061a2e; --red: #c30019; --silver: #9da6ab;
+  position: fixed; inset: 0; overflow: hidden; background: #000; color: #fff;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.rp-view { position: absolute; inset: 0; cursor: default; }
+
+/* ---------- desktop frames: full-bleed, so it reads as the live site ---------- */
+.rp-desktop { position: absolute; inset: 0; }
+.rp-desktop-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0;
+  user-select: none; -webkit-user-drag: none; }
+.rp-desktop-img.is-top { animation: rp-fade 0.22s ease-out both; }
+@keyframes rp-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- operations board (the real component, mocked send) ---------- */
+.rp-ops { position: absolute; inset: 0; overflow: auto; background: #f4f7f9; color: #36495a; }
+
+/* ---------- branded title slides ---------- */
+.rp-title, .rp-stack, .rp-stage { position: absolute; inset: 0; display: flex; overflow: hidden; }
+.rp-title-bg { position: absolute; inset: 0; background-size: cover; background-position: 70% 50%; background-repeat: no-repeat;
+  animation: rp-drift 22s ease-out both; }
+@keyframes rp-drift { from { transform: scale(1.06); } to { transform: scale(1); } }
+.rp-title-logo { position: absolute; top: 34px; left: 48px; height: 34px; width: auto; z-index: 2;
+  filter: brightness(0) invert(1); opacity: .95; }
+.rp-title-in { position: relative; z-index: 1; margin: auto 0; padding: 0 8vw; max-width: 980px; }
+.rp-kicker { font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: #8fc3ef; margin: 0 0 18px;
+  animation: rp-rise .6s .05s cubic-bezier(.2,.8,.2,1) both; }
+.rp-h1 { font-size: clamp(44px, 6.2vw, 92px); line-height: 1.02; font-weight: 300; letter-spacing: -.02em; margin: 0;
+  animation: rp-rise .7s .12s cubic-bezier(.2,.8,.2,1) both; }
+.rp-h1-sm { font-size: clamp(36px, 4.4vw, 64px); }
+.rp-lines { margin-top: 30px; border-left: 3px solid var(--red); padding-left: 22px;
+  animation: rp-rise .7s .25s cubic-bezier(.2,.8,.2,1) both; }
+.rp-lines p { margin: 0 0 6px; font-size: clamp(18px, 1.7vw, 26px); line-height: 1.4; color: #d8e4ee; font-weight: 300; }
+@keyframes rp-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.rp-chan { position: absolute; z-index: 1; left: 8vw; bottom: 92px; display: flex; align-items: center; gap: 16px;
+  font-size: 15px; color: #c9d8e6; letter-spacing: .02em; animation: rp-rise .7s .4s both; }
+.rp-chan-sep { width: 34px; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,.1), rgba(255,255,255,.7)); }
+.rp-title-foot { position: absolute; z-index: 1; left: 8vw; bottom: 38px; display: flex; gap: 26px;
+  font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #6f8ba5; }
+
+/* ---------- Act 4 ---------- */
+.rp-stack-bg { opacity: .55; }
+.rp-stack-in { position: relative; z-index: 1; margin: auto; padding: 0 6vw; width: 100%; max-width: 1320px; }
+.rp-stack-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 44px; }
+.rp-stack-col { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-top: 3px solid var(--blue);
+  border-radius: 6px; padding: 24px 22px 26px; backdrop-filter: blur(8px); animation: rp-rise .6s cubic-bezier(.2,.8,.2,1) both; }
+.rp-stack-col:last-child { border-top-color: var(--red); }
+.rp-stack-n { font-size: 13px; color: #8fc3ef; }
+.rp-stack-col h3 { font-size: 24px; font-weight: 500; margin: 6px 0 10px; }
+.rp-stack-col p { font-size: 15.5px; line-height: 1.5; color: #cfdbe6; margin: 0; }
+.rp-stack-flow { margin-top: 34px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 14px; color: #c9d8e6; }
+.rp-stack-flow i { width: 26px; height: 1px; background: rgba(255,255,255,.5); }
+
+/* ---------- phone stage ---------- */
+.rp-stage { align-items: center; justify-content: center; gap: 6vw; }
+.rp-stage-bg { position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 70% at 38% 50%, rgba(0,120,210,.28), rgba(0,0,0,0) 70%),
+    linear-gradient(160deg, #0b2b4c 0%, #061a2e 55%, #030c16 100%); }
+.rp-stage-logo { opacity: .8; }
+.rp-stage-phone { position: relative; z-index: 1; flex: 0 0 auto; }
+.rp-stage-side { position: relative; z-index: 1; width: min(30vw, 420px); }
+.rp-cap { animation: rp-rise .55s .1s cubic-bezier(.2,.8,.2,1) both; min-height: 150px; }
+.rp-cap-eyebrow { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: #8fc3ef; margin: 0 0 14px; }
+.rp-cap-line { font-size: clamp(26px, 2.6vw, 40px); line-height: 1.15; font-weight: 300; margin: 0; letter-spacing: -.01em; }
+.rp-surface { display: flex; gap: 8px; margin-top: 34px; }
+.rp-surface span { font-size: 12.5px; padding: 6px 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18);
+  color: #7f97ad; transition: all .3s; }
+.rp-surface span.is-on { color: #fff; border-color: var(--blue); background: rgba(0,120,210,.25); }
+@media (max-width: 900px) { .rp-stage-side { display: none; } }
+
+/* ---------- phone internals (on top of IropDemo/iosSim.css) ---------- */
+.rp-iphone .iphone-screen { background: #000; }
+.rp-avatar { background: #fff; overflow: hidden; }
+.rp-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.rp-layer { position: absolute; inset: 0; z-index: 30; transition: transform .5s cubic-bezier(.32,.72,0,1), opacity .35s; }
+.rp-layer.is-off-up { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+.rp-messages { z-index: 20; }
+.rp-messages .ios-thread-inner { padding-bottom: 12px; }
+
+.rp-card { width: 286px; background: #1c1c1e; }
+.rp-card-img { display: block; width: 100%; height: 143px; object-fit: cover; }
+.rp-card-text { padding: 11px 14px 12px; }
+.rp-card-title { font-size: 16px; font-weight: 600; line-height: 21px; letter-spacing: -.3px; }
+.rp-card-body { font-size: 14.5px; line-height: 19px; color: #d1d1d6; margin-top: 4px; letter-spacing: -.15px; }
+.rp-card-btns { border-top: .5px solid rgba(255,255,255,.12); }
+.rp-card-btn { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 6px;
+  height: 42px; font-size: 15.5px; color: #3aa0ff; font-weight: 500; letter-spacing: -.2px; transition: background .15s; }
+.rp-card-btn + .rp-card-btn { border-top: .5px solid rgba(255,255,255,.12); }
+.rp-card-btn.is-pressed { background: rgba(58,160,255,.22); }
+
+/* lock screen */
+.rp-lock { position: absolute; inset: 0; display: flex; flex-direction: column;
+  background: radial-gradient(ellipse 120% 70% at 50% 0%, #1f5f9c 0%, #0b2b4c 45%, #050e1a 100%); }
+.rp-lock-date { text-align: center; font-size: 20px; font-weight: 500; margin-top: 18px; color: rgba(255,255,255,.88); }
+.rp-lock-time { text-align: center; font-size: 104px; line-height: 1; font-weight: 600; letter-spacing: -2px; margin-top: 2px;
+  color: rgba(255,255,255,.92); font-feature-settings: 'tnum'; }
+.rp-lock-notif { position: absolute; left: 12px; right: 12px; bottom: 150px; display: flex; gap: 11px; align-items: flex-start;
+  padding: 12px 14px; border-radius: 22px; background: rgba(40,40,46,.62); backdrop-filter: blur(24px) saturate(160%);
+  transform: translateY(40px); opacity: 0; transition: transform .55s cubic-bezier(.2,.9,.3,1.15), opacity .3s, scale .15s; }
+.rp-lock-notif.is-in { transform: none; opacity: 1; }
+.rp-lock-notif.is-pressed { scale: .96; }
+.rp-lock-notif .ios-notif-body b { font-weight: 600; display: block; }
+.rp-lock-foot { position: absolute; left: 46px; right: 46px; bottom: 52px; display: flex; justify-content: space-between; }
+.rp-lock-btn { width: 50px; height: 50px; border-radius: 50%; background: rgba(40,40,46,.55); backdrop-filter: blur(20px);
+  display: flex; align-items: center; justify-content: center; }
+.rp-lock-home { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; }
+
+/* the American app (real screenshots, 402 x 820) */
+.rp-app { position: absolute; inset: 0; z-index: 40; background: #0d0f12; transform: scale(.9); opacity: 0; pointer-events: none;
+  transition: transform .5s cubic-bezier(.32,.72,0,1), opacity .28s; border-radius: 58px; overflow: hidden; }
+.rp-app.is-on { transform: none; opacity: 1; }
+.rp-app-bar { position: absolute; top: 0; left: 0; right: 0; height: 54px; background: #0d0f12; z-index: 2; }
+.rp-app-shot { position: absolute; top: 54px; left: 0; width: 402px; height: 820px; object-fit: cover; object-position: top;
+  animation: rp-fade .25s ease-out both; }
+.rp-app-touch { position: absolute; z-index: 3; }
+.rp-app-home { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; z-index: 3; }
+
+/* ---------- chrome: progress hairline + hud (hidden while idle) ---------- */
+.rp-progress { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--blue); transition: width .35s ease; z-index: 50;
+  opacity: .9; }
+.rp.is-idle .rp-progress { opacity: 0; }
+.rp-hud { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; display: flex; gap: 4px;
+  background: rgba(10,22,36,.86); border: 1px solid rgba(255,255,255,.12); border-radius: 99px; padding: 4px;
+  backdrop-filter: blur(10px); transition: opacity .3s; }
+.rp.is-idle .rp-hud { opacity: 0; pointer-events: none; }
+.rp-hud button { background: none; border: 0; color: #dfe8f0; font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 99px; cursor: pointer; }
+.rp-hud button:hover { background: rgba(255,255,255,.1); }
+
+/* ---------- notes + jump list ---------- */
+.rp-notes { position: absolute; right: 18px; bottom: 60px; z-index: 70; width: 420px; max-width: calc(100vw - 36px);
+  background: rgba(8,20,34,.94); border: 1px solid rgba(255,255,255,.14); border-left: 3px solid var(--blue);
+  border-radius: 8px; padding: 16px 18px; box-shadow: 0 20px 50px rgba(0,0,0,.5); color: #e4ecf3; }
+.rp-notes.is-compact { position: static; width: auto; max-width: none; box-shadow: none; }
+.rp-notes-head { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #7f97ad; }
+.rp-notes h4 { font-size: 19px; font-weight: 500; margin: 8px 0 10px; }
+.rp-notes p { font-size: 15px; line-height: 1.5; margin: 0 0 8px; }
+.rp-tag { display: inline-block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; margin-right: 8px; vertical-align: 1px; }
+.rp-tag-do { background: var(--blue); }
+.rp-tag-say { background: var(--red); }
+.rp-notes-dim { color: #7f97ad; }
+.rp-notes-next { color: #7f97ad; font-size: 13px !important; margin-top: 12px !important; }
+
+.rp-jump { position: fixed; inset: 0; z-index: 80; background: rgba(3,10,18,.72); display: flex; align-items: center; justify-content: center; }
+.rp-jump-in { width: min(1100px, 94vw); max-height: 86vh; overflow: auto; background: #0a1a2c; border: 1px solid rgba(255,255,255,.14);
+  border-radius: 10px; padding: 18px 20px; columns: 3 300px; column-gap: 26px; color: #e4ecf3; }
+.rp-jump-act { break-inside: avoid; margin-bottom: 14px; }
+.rp-jump-act h5 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fc3ef; margin: 4px 0 6px; }
+.rp-jump-act button { display: flex; gap: 10px; width: 100%; text-align: left; background: none; border: 0; color: #dfe8f0; font: inherit;
+  font-size: 14px; padding: 5px 8px; border-radius: 4px; cursor: pointer; }
+.rp-jump-act button span { color: #6f8ba5; min-width: 20px; font-variant-numeric: tabular-nums; }
+.rp-jump-act button:hover { background: rgba(255,255,255,.07); }
+.rp-jump-act button.is-on { background: rgba(0,120,210,.35); }
+
+/* ---------- presenter window ---------- */
+.rp-presenter { min-height: 100vh; background: #061a2e; color: #e4ecf3; padding: 18px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.rp-presenter-ctl { display: flex; gap: 8px; margin-top: 14px; }
+.rp-presenter-ctl button { flex: 1; padding: 12px; font: inherit; font-size: 15px; color: #fff; background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.16); border-radius: 6px; cursor: pointer; }
+.rp-presenter-ctl button.is-primary { background: #0078d2; border-color: #0078d2; }
+.rp-presenter-keys { font-size: 12px; color: #6f8ba5; margin-top: 12px; }

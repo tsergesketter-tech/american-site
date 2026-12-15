@@ -22,11 +22,12 @@ import AustinStays from './pages/AAdvantage/AustinStays';
 import ConciergeEdge from './pages/AAdvantage/ConciergeEdge';
 import { ChatProvider } from './pages/AAdvantage/agent/ChatProvider';
 import GmailSim from './pages/Inbox/GmailSim';
+import Replay, { ReplayNotes } from './pages/Replay/Replay';
 
 // The IROP demo is a full-bleed, phone-only stage, so it skips the site header/footer.
 const SiteChrome = ({ children }) => {
   const { pathname } = useLocation();
-  return pathname.startsWith('/irop-demo') || pathname.startsWith('/inbox') || pathname.startsWith('/rebook') || pathname.startsWith('/rcs-send') ? null : children;
+  return pathname.startsWith('/irop-demo') || pathname.startsWith('/inbox') || pathname.startsWith('/rebook') || pathname.startsWith('/rcs-send') || pathname.startsWith('/replay') || pathname.startsWith('/backup') ? null : children;
 };
 
 function App() {
@@ -58,6 +59,9 @@ function App() {
             <Route path="/rebook" element={<Rebook />} />
             <Route path="/aadvantage" element={<AAdvantageAccount />} />
             <Route path="/inbox" element={<GmailSim />} />
+            <Route path="/replay" element={<Replay />} />
+            <Route path="/replay/notes" element={<ReplayNotes />} />
+            <Route path="/backup" element={<Replay />} />
           </Routes>
           <SiteChrome><Footer /></SiteChrome>
           <ConciergeEdge />
