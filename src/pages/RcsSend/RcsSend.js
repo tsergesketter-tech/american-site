@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import DelayTrigger from './DelayTrigger';
+import { PHONE_CHANNEL } from '../Phone/PhoneSim';
 
 // Demo console for Marketing Cloud Direct Send (RCS).
 // The server adds the token; see services/directSendRcs.js.
@@ -45,6 +46,14 @@ export default function RcsSend() {
   const [messageId, setMessageId] = useState(uuid());
   const [sending, setSending] = useState(false);
   const [log, setLog] = useState([]);
+  // The Delay button always sends the real card AND drives the /phone simulator (same browser) as a backup.
+  const toPhoneSim = (type) => {
+    if (!('BroadcastChannel' in window)) return false;
+    const ch = new BroadcastChannel(PHONE_CHANNEL);
+    ch.postMessage({ type });
+    ch.close();
+    return true;
+  };
 
   useEffect(() => {
     fetch('/api/rcs/config').then((r) => r.json()).then((c) => {
@@ -88,6 +97,7 @@ export default function RcsSend() {
 
   // Executive view: always the IROP card to the demo phone, regardless of what the console below is set to.
   const triggerDelay = async () => {
+    setTimeout(() => toPhoneSim('delay'), 5200); // lands on the simulator with the board's last step
     const p = PRESETS[FIRST];
     const id = uuid();
     const at = new Date().toLocaleTimeString();
@@ -115,6 +125,7 @@ export default function RcsSend() {
       <DelayTrigger
         ready={Boolean(cfg?.configured && cfg?.defaultRecipient)}
         onTrigger={triggerDelay}
+        onReset={() => toPhoneSim('reset')}
         statusNote={cfg == null ? 'Checking the messaging server…' : cfg.configured ? 'No demo phone is set on the server.' : (cfg.error || 'The server is missing Salesforce credentials.')}
       />
       <details className="dt-tech">

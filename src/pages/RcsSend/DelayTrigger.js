@@ -22,7 +22,7 @@ const STEPS = [
 
 const clock = () => 'Fri, Dec 18 · 6:40 AM CT';
 
-export default function DelayTrigger({ ready, onTrigger, statusNote }) {
+export default function DelayTrigger({ ready, onTrigger, onReset, statusNote }) {
   const [phase, setPhase] = useState('idle'); // idle | running | done
   const [shown, setShown] = useState(0);
   const [result, setResult] = useState(null); // { ok, text }
@@ -45,6 +45,7 @@ export default function DelayTrigger({ ready, onTrigger, statusNote }) {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     setPhase('idle'); setShown(0); setResult(null);
+    if (onReset) onReset();
   };
 
   const delayed = shown >= 1;
