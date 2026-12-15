@@ -25,6 +25,9 @@ import GmailSim from './pages/Inbox/GmailSim';
 import Replay, { ReplayNotes } from './pages/Replay/Replay';
 import PhoneSim from './pages/Phone/PhoneSim';
 
+// The phone simulator is a bare device on a dark stage: no concierge tab over it.
+const NotOnPhone = ({ children }) => (useLocation().pathname.startsWith('/phone') ? null : children);
+
 // The IROP demo is a full-bleed, phone-only stage, so it skips the site header/footer.
 const SiteChrome = ({ children }) => {
   const { pathname } = useLocation();
@@ -66,7 +69,7 @@ function App() {
             <Route path="/phone" element={<PhoneSim />} />
           </Routes>
           <SiteChrome><Footer /></SiteChrome>
-          <ConciergeEdge />
+          <NotOnPhone><ConciergeEdge /></NotOnPhone>
         </div>
       </Router>
       </ChatProvider>

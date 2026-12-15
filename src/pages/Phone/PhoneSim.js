@@ -8,7 +8,7 @@ import '../IropDemo/iosSim.css';
 import '../Replay/replay.css';
 import './phone.css';
 import { CARDS } from '../Replay/script';
-import { initialCtx, respond } from './amy';
+import { initialCtx, respond, tripFrom } from './amy';
 
 // Interactive stand-in for Maya's phone. The Delay button on /rcs-send (Simulator mode) delivers the
 // IROP card here over a BroadcastChannel; after that, whatever you type or tap, scripted Amy answers.
@@ -18,22 +18,42 @@ const LOGO = '/rp/aa-rcs-logo.png';
 const SENDER = 'American Airlines';
 const PHONE_W = 430;
 const PHONE_H = 902;
-const S = (n) => `/rp/shots/${n}.jpg`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Card buttons: `reply` sends the label as Maya's message (as RCS does); `app` opens the American app.
+// The American app is the live Teddy Air web app (the same pages the RCS links open), framed in the phone.
+// ?app=<origin> points it somewhere else (e.g. a local teddy-air) for testing.
+const APP_ORIGIN = (() => {
+  try {
+    const q = new URLSearchParams(window.location.search).get('app');
+    if (q) return new URL(q).origin;
+  } catch (e) { /* fall through */ }
+  return 'https://teddy-air-demo-f3d771e8353d.herokuapp.com';
+})();
+
+// Card buttons: `app` deep-links into the American app; anything else is sent as Maya's reply (as RCS does).
 const BUTTON = {
-  'Review your options': { app: 'rebook' },
-  'View trip': { app: 'trip' },
-  'See your miles': { app: 'miles' },
-  'Track my bag': { app: 'trip' },
+  'Review your options': { app: '/rebook?trip=KXPQ7M&option=NONSTOP' },
+  'View trip': { app: '/trip/KXPQ7M' },
+  'See your miles': { app: '/aadvantage/miles' },
+  'Track my bag': { app: '/trip/KXPQ7M' },
   'Add to calendar': { toast: 'Added to Calendar' },
   Directions: { toast: 'Opening Maps…' },
 };
-const APP_FLOWS = {
-  rebook: [S('app-rebook'), S('app-rebook-options'), S('app-rebooked')],
-  trip: [S('app-trip')],
-  miles: [S('app-miles')],
+
+// Typing pause that grows with the reply, so Amy reads like a person, not a macro.
+const typingMs = (m, first) => {
+  const len = m.card ? 160 : (m.text || '').length;
+  return Math.min(first ? 4200 : 3600, (first ? 1900 : 1300) + len * 12);
+};
+
+// "You're on …" card for whichever flight Maya picked in the app.
+const confirmedCard = (r) => {
+  if (!r || r.optionId === 'NONSTOP' || !r.flight) return CARDS.confirmed;
+  return {
+    ...CARDS.confirmed,
+    title: `You’re on ${r.flight}`,
+    body: `Done, Maya. You’re on ${r.flight}${r.stops ? ' out of Dallas' : ''}, departing ${r.depart}${r.gate ? ` from gate ${r.gate}` : ''}, seat ${r.seat}. Your bag has been re-tagged and your updated boarding pass is in the app.`,
+  };
 };
 
 const OTHERS = [
@@ -61,11 +81,15 @@ const usePhoneScale = () => {
   return scale;
 };
 
-const StatusBar = ({ time, back }) => (
+const StatusBar = ({ time, back, badge }) => (
   <div className="ios-status-bar">
     <div className="ios-status-left">
-      <span>{time}</span>
-      {back && <button type="button" className="ps-crumb" onClick={back}>◀ Messages</button>}
+      {back ? (
+        <button type="button" className="ps-crumb" onClick={back} title="Back to the RCS conversation">
+          <svg width="9" height="14" viewBox="0 0 9 14" aria-hidden="true"><path d="M7.5 1.5 2 7l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          Messages{badge && <span className="ps-crumb-dot" />}
+        </button>
+      ) : <span>{time}</span>}
     </div>
     <div className="ios-status-right"><SignalIcon /><WifiIcon /><BatteryIcon level={71} /></div>
   </div>
@@ -84,8 +108,8 @@ const Glyph = ({ type }) => {
   return null;
 };
 
-const RichCard = ({ id, onButton }) => {
-  const c = CARDS[id];
+const RichCard = ({ id, data, onButton }) => {
+  const c = data || CARDS[id];
   const [hit, setHit] = useState(null);
   const press = (label) => { setHit(label); setTimeout(() => setHit(null), 380); onButton(label); };
   return (
@@ -197,13 +221,14 @@ export default function PhoneSim() {
   const scale = usePhoneScale();
   const [scene, setScene] = useState('lock'); // lock | list | thread | app
   const [notif, setNotif] = useState(false);
-  const [banner, setBanner] = useState(false);
+  const [banner, setBanner] = useState(null); // text, while showing
   const [msgs, setMsgs] = useState([]);
   const [typing, setTyping] = useState(false);
   const [draft, setDraft] = useState('');
   const [focused, setFocused] = useState(false);
   const [activeKey, setActiveKey] = useState(null);
-  const [app, setApp] = useState(null); // { flow, step }
+  const [app, setApp] = useState(null); // { src, n } — n remounts the frame for each deep link
+  const [appReady, setAppReady] = useState(false);
   const [toast, setToast] = useState(null);
   const [startMs, setStartMs] = useState(null);
   const [, tick] = useState(0);
@@ -214,6 +239,8 @@ export default function PhoneSim() {
   const seq = useRef(0);
   const threadRef = useRef(null);
   const inputRef = useRef(null);
+  const appFresh = useRef(true); // first app open after a reset clears the app's saved state
+  const bannerTimer = useRef(null);
   const sceneRef = useRef(scene);
   sceneRef.current = scene;
 
@@ -223,19 +250,26 @@ export default function PhoneSim() {
   const push = (m) => setMsgs((list) => [...list, { id: `m${++seq.current}`, ...m }]);
 
   // Amy's replies run one after another, each with its own typing pause.
-  const amySays = useCallback((replies, firstPause = 1300) => {
+  const amySays = useCallback((replies, firstPause) => {
     const mine = epoch.current;
     queue.current = queue.current.then(async () => {
+      await wait(500); // "Read" lands before the dots start
       for (let i = 0; i < replies.length; i += 1) {
         if (epoch.current !== mine) return;
         setTyping(true);
-        await wait(i === 0 ? firstPause : 900);
+        await wait(i === 0 && firstPause != null ? firstPause : typingMs(replies[i], i === 0));
         if (epoch.current !== mine) return;
         setTyping(false);
         push({ from: 'aa', ...replies[i] });
-        await wait(replies[i].card ? 500 : 250);
+        await wait(replies[i].card ? 900 : 600);
       }
     });
+  }, []);
+
+  const showBanner = useCallback((text) => {
+    clearTimeout(bannerTimer.current);
+    setBanner(text);
+    bannerTimer.current = setTimeout(() => setBanner(null), 5500);
   }, []);
 
   const deliver = useCallback(() => {
@@ -245,14 +279,15 @@ export default function PhoneSim() {
     push({ from: 'aa', card: 'irop' });
     if (sceneRef.current !== 'thread') setUnread(true);
     if (sceneRef.current === 'lock') setNotif(true);
-    else if (sceneRef.current !== 'thread') { setBanner(true); setTimeout(() => setBanner(false), 5000); }
-  }, []);
+    else if (sceneRef.current !== 'thread') showBanner('Your flight is delayed again. Maya, winter weather in Chicago has delayed AA 2245…');
+  }, [showBanner]);
 
   const reset = useCallback(() => {
     epoch.current += 1;
     queue.current = Promise.resolve();
     ctx.current = initialCtx();
-    setMsgs([]); setTyping(false); setDraft(''); setNotif(false); setBanner(false); setApp(null);
+    setMsgs([]); setTyping(false); setDraft(''); setNotif(false); setBanner(null); setApp(null); setAppReady(false);
+    appFresh.current = true;
     setUnread(false); setStartMs(null); setScene('lock');
     if (inputRef.current) inputRef.current.blur();
   }, []);
@@ -267,6 +302,25 @@ export default function PhoneSim() {
     };
     return () => ch.close();
   }, [deliver, reset]);
+
+  // Events from the framed American app: a confirmed rebook texts Maya, like the real Direct Send does.
+  useEffect(() => {
+    const onMsg = (e) => {
+      if (e.origin !== APP_ORIGIN || e.data?.source !== 'aa-app') return;
+      if (e.data.type !== 'rebooked' || ctx.current.rebooked || !ctx.current.delivered) return;
+      ctx.current = { ...ctx.current, rebooked: true, trip: tripFrom(e.data) };
+      const card = confirmedCard(e.data);
+      const mine = epoch.current;
+      queue.current = queue.current.then(async () => {
+        await wait(2400);
+        if (epoch.current !== mine) return;
+        push({ from: 'aa', card: 'confirmed', cardData: card });
+        if (sceneRef.current !== 'thread') { setUnread(true); showBanner(card.title); }
+      });
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, [showBanner]);
 
   // Presenter shortcuts when not typing: D delivers the delay, R resets.
   useEffect(() => {
@@ -288,31 +342,28 @@ export default function PhoneSim() {
     amySays(replies);
   };
 
-  const openThread = () => { setScene('thread'); setNotif(false); setBanner(false); setUnread(false); };
+  const openThread = () => { setScene('thread'); setNotif(false); setBanner(null); setUnread(false); };
 
   const flash = (text) => { setToast(text); setTimeout(() => setToast(null), 1600); };
 
   const onButton = (label) => {
     const b = BUTTON[label];
-    if (b?.app) { setTimeout(() => { setApp({ flow: b.app, step: 0 }); setScene('app'); if (inputRef.current) inputRef.current.blur(); }, 260); return; }
+    if (b?.app) { setTimeout(() => openApp(b.app), 260); return; }
     if (b?.toast) { flash(b.toast); return; }
     say(label);
   };
 
-  const appTap = () => {
-    if (!app) return;
-    const last = APP_FLOWS[app.flow].length - 1;
-    if (app.step < last) setApp({ ...app, step: app.step + 1 });
+  const openApp = (path) => {
+    const u = new URL(path, APP_ORIGIN);
+    if (appFresh.current) { u.searchParams.set('reset', '1'); appFresh.current = false; }
+    if (ctx.current.milesAdded) u.searchParams.set('goodwill', '1'); // miles accepted in chat show up in the app
+    setAppReady(false);
+    setApp((a) => ({ src: u.toString(), n: (a?.n || 0) + 1 }));
+    setScene('app');
+    if (inputRef.current) inputRef.current.blur();
   };
 
-  const leaveApp = () => {
-    const done = app && app.flow === 'rebook' && app.step === APP_FLOWS.rebook.length - 1;
-    setScene('thread');
-    if (done && !ctx.current.rebooked) {
-      ctx.current = { ...ctx.current, rebooked: true };
-      amySays([{ card: 'confirmed' }], 900);
-    }
-  };
+  const leaveApp = () => { setScene('thread'); setUnread(false); setBanner(null); };
 
   // Keep the newest message in view.
   useLayoutEffect(() => {
@@ -330,14 +381,13 @@ export default function PhoneSim() {
 
   const lastMe = msgs.map((m) => m.from).lastIndexOf('me');
   const last = msgs[msgs.length - 1];
-  const chips = !typing && last && last.from === 'aa' ? (last.chips || (last.card && CARDS[last.card].chips) || null) : null;
+  const chips = !typing && last && last.from === 'aa' ? (last.chips || (last.card && (last.cardData || CARDS[last.card]).chips) || null) : null;
   const aaRow = msgs.length
     ? { time: '6:40 AM', unread, preview: (() => {
       const m = [...msgs].reverse().find((x) => x.text || x.card);
-      return m.text || CARDS[m.card].title;
+      return m.text || (m.cardData || CARDS[m.card]).title;
     })() }
     : { time: 'Wed', unread: false, preview: 'Maya, your upgrade to First on AA 2245 is confirmed. See you Friday!' };
-  const appShot = app ? APP_FLOWS[app.flow][app.step] : null;
 
   return (
     <div className="ps-page">
@@ -388,7 +438,7 @@ export default function PhoneSim() {
                       <React.Fragment key={m.id}>
                         <div className={`ios-msg-enter ${tail ? 'ios-group-end' : ''}`}>
                           <div className={`ios-row ${me ? 'ios-row-out' : 'ios-row-in'}`}>
-                            {m.card ? <RichCard id={m.card} onButton={onButton} /> : (
+                            {m.card ? <RichCard id={m.card} data={m.cardData} onButton={onButton} /> : (
                               <div className={`ios-bubble ${me ? 'ios-bubble-out' : 'ios-bubble-in'} ${tail ? (me ? 'ios-tail-out' : 'ios-tail-in') : ''}`}>{m.text}</div>
                             )}
                           </div>
@@ -431,17 +481,26 @@ export default function PhoneSim() {
               <div className={`ios-home-area ${focused ? 'ios-home-area-hidden' : ''}`}><div className="ios-home-indicator" /></div>
             </div>
 
-            <div className={`rp-app ${scene === 'app' ? 'is-on' : ''}`}>
-              <div className="rp-app-bar"><StatusBar time={time} back={leaveApp} /></div>
-              {appShot && <img key={appShot} className="rp-app-shot ps-app-shot" src={appShot} alt="American Airlines app" draggable="false" onClick={appTap} />}
-              <div className="rp-app-home"><div className="ios-home-indicator" /></div>
+            <div className={`rp-app ps-app ${scene === 'app' ? 'is-on' : ''}`}>
+              <div className="rp-app-bar"><StatusBar time={time} back={leaveApp} badge={unread} /></div>
+              {app && (
+                <iframe
+                  key={app.n}
+                  className="ps-app-frame"
+                  src={app.src}
+                  title="American Airlines app"
+                  onLoad={() => setAppReady(true)}
+                />
+              )}
+              <div className={`ps-app-splash ${appReady ? 'is-gone' : ''}`}><img src={LOGO} alt="" /></div>
+              <button type="button" className="rp-app-home ps-app-home" onClick={leaveApp} aria-label="Back to Messages"><div className="ios-home-indicator" /></button>
             </div>
 
-            <button type="button" className={`ps-banner ${banner ? 'is-in' : ''}`} onClick={openThread} tabIndex={banner ? 0 : -1}>
+            <button type="button" className={`ps-banner ${banner ? 'is-in' : ''}`} onClick={() => { openThread(); setScene('thread'); }} tabIndex={banner ? 0 : -1}>
               <Avatar size={34} />
               <span className="ps-banner-text">
                 <b>{SENDER}</b>
-                <span>Your flight is delayed again. Maya, winter weather in Chicago has delayed AA 2245…</span>
+                <span>{banner}</span>
               </span>
             </button>
 
