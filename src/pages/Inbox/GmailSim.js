@@ -361,7 +361,9 @@ const SimpleView = ({ row, onBack }) => (
       </div>
       <article className="gm-msg is-open">
         <div className="gm-mh">
-          <span className="gm-av is-letter" style={{ width: 40, height: 40, background: LETTER_COLORS[OTHER_ROWS.indexOf(row) % LETTER_COLORS.length] }}>{row.from[0]}</span>
+          {/^American Airlines/.test(row.from) ? <Avatar who="brand" /> : (
+            <span className="gm-av is-letter" style={{ width: 40, height: 40, background: LETTER_COLORS[OTHER_ROWS.indexOf(row) % LETTER_COLORS.length] }}>{row.from[0]}</span>
+          )}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5"><span className="gm-mh-name">{row.from}</span><span className="gm-mh-mail">&lt;{row.email}&gt;</span></div>
             <p className="gm-mh-to">to me <G.Down className="w-4 h-4 inline -mt-0.5" /></p>
@@ -440,7 +442,7 @@ const ListView = ({ ctx, inbox, fresh, onOpen, onOther }) => {
             onOpen={onOpen}
           />
         )}
-        {OTHER_ROWS.map((r) => <Row key={r.id} {...r} onOpen={() => onOther(r)} />)}
+        {OTHER_ROWS.map((r) => <Row key={r.id} {...r} unread={r.unread && !(inbox.readIds || []).includes(r.id)} onOpen={() => onOther(r)} />)}
       </div>
     </div>
   );
@@ -481,6 +483,12 @@ const GmailSim = () => {
   const ctxRef = useRef(ctx);
   ctxRef.current = ctx;
 
+  // Opening an email marks it read (grey in the list), like Gmail. Reset demo clears it.
+  const openOther = (row) => {
+    setView({ name: 'simple', row });
+    setInbox((b) => ((b.readIds || []).includes(row.id) ? b : { ...b, readIds: [...(b.readIds || []), row.id] }));
+  };
+
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
   const showToast = (t) => {
     const id = Date.now() + Math.random();
@@ -498,7 +506,7 @@ const GmailSim = () => {
     };
   }, []);
 
-  const unread = OTHER_ROWS.filter((r) => r.unread).length + (inbox.thread.length && !inbox.read ? 1 : 0);
+  const unread = OTHER_ROWS.filter((r) => r.unread && !(inbox.readIds || []).includes(r.id)).length + (inbox.thread.length && !inbox.read ? 1 : 0);
   // Like a background Gmail tab: the title alternates with the new message for a few seconds.
   const [flash, setFlash] = useState(null);
   useEffect(() => {
@@ -710,7 +718,7 @@ const GmailSim = () => {
           ) : view.name === 'simple' ? (
             <SimpleView row={view.row} onBack={backToList} />
           ) : (
-            <ListView ctx={ctx} inbox={inbox} fresh={fresh} onOpen={openThread} onOther={(row) => setView({ name: 'simple', row })} />
+            <ListView ctx={ctx} inbox={inbox} fresh={fresh} onOpen={openThread} onOther={openOther} />
           )}
         </main>
 

@@ -37,7 +37,7 @@ const Leg = ({ seg, first }) => (
 const KnowEmail = () => {
   const [a, b] = TRIP.segments;
   return (
-    <div style={{ maxWidth: 600, fontFamily: FONT, color: INK, border: '1px solid #ebedef' }}>
+    <div style={{ maxWidth: 600, margin: '0 auto', fontFamily: FONT, color: INK, border: '1px solid #ebedef' }}>
       {/* masthead */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px' }}>
         <img src="/logos/logo-american-short-header.png" alt="American Airlines" style={{ height: 40 }} />

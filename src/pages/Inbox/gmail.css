@@ -122,7 +122,7 @@
 .gm-rail hr { width: 20px; border: 0; border-top: 1px solid #c4c7c5; margin: 0; }
 
 /* thread */
-.gm-thread { padding: 0 24px 40px 72px; }
+.gm-thread { padding: 0 24px 40px 72px; max-width: 1040px; margin: 0 auto; } /* centered in the reading pane */
 .gm-subject { display: flex; align-items: center; gap: 10px; padding: 18px 0 14px; margin-left: -2px; }
 .gm-subject h1 { font-family: 'Google Sans', Roboto, sans-serif; font-size: 22px; font-weight: 400; color: #1f1f1f; line-height: 28px; }
 .gm-label { font-size: 12px; background: #ddd; color: #444; border-radius: 4px; padding: 1px 4px 1px 6px; white-space: nowrap; }
@@ -229,7 +229,7 @@
 @keyframes gm-slide { from { transform: translateX(110%); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* trip confirmation (filler email) */
-.gm-trip { max-width: 600px; border: 1px solid #d0dae0; border-radius: 6px; overflow: hidden; font-family: Arial, Helvetica, sans-serif; color: #36495a; }
+.gm-trip { max-width: 600px; margin: 0 auto; border: 1px solid #d0dae0; border-radius: 6px; overflow: hidden; font-family: Arial, Helvetica, sans-serif; color: #36495a; }
 .gm-trip-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; font-size: 13px; }
 .gm-trip-head img { height: 26px; }
 .gm-trip-head b { color: #00467f; letter-spacing: .06em; }
