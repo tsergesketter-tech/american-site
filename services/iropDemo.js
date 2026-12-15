@@ -54,7 +54,7 @@ const TRIP = {
 };
 
 // REBOOK_CONFIRMED card, two photo variants. calStart/calEnd (UTC, Dec 18, Central time) fill its Add to calendar button.
-const CONFIRMED_DEFS = ['539Ho000000XZFN', '539Ho000000XZFS'];
+const CONFIRMED_DEFS = ['539i8000001SsEb', '539i8000001SsHp'];
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
 

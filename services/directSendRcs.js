@@ -9,7 +9,7 @@
  * whose scopes include sfap_api (Direct Send) and api (send definitions).
  *
  * Env vars:
- *   SF_MY_DOMAIN, SF_CLIENT_ID, SF_CLIENT_SECRET   (DIRECT_SEND_CLIENT_ID / _SECRET override the id/secret)
+ *   SF_MY_DOMAIN, SF_CLIENT_ID, SF_CLIENT_SECRET   (DIRECT_SEND_MY_DOMAIN / _CLIENT_ID / _SECRET override them)
  *   DIRECT_SEND_BASE         default https://api.salesforce.com/automation/actions360
  *   DIRECT_SEND_DEFINITION   optional default 539... id shown in the UI
  *   DIRECT_SEND_KEY          optional shared secret; when set, requests need header x-demo-key
@@ -24,14 +24,16 @@ let token = null; // { value, expires }
 
 const clientId = () => process.env.DIRECT_SEND_CLIENT_ID || process.env.SF_CLIENT_ID;
 const clientSecret = () => process.env.DIRECT_SEND_CLIENT_SECRET || process.env.SF_CLIENT_SECRET;
+// Direct Send can target a different org than the web concierge (which keeps SF_MY_DOMAIN).
+const myDomain = () => process.env.DIRECT_SEND_MY_DOMAIN || process.env.SF_MY_DOMAIN;
 const base = () => (process.env.DIRECT_SEND_BASE || DEFAULT_BASE).replace(/\/$/, '');
-const configured = () => Boolean(process.env.SF_MY_DOMAIN && clientId() && clientSecret());
+const configured = () => Boolean(myDomain() && clientId() && clientSecret());
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
 
 async function getToken() {
   if (token && token.expires > Date.now()) return token.value;
-  const res = await fetch(`${process.env.SF_MY_DOMAIN}/services/oauth2/token`, {
+  const res = await fetch(`${myDomain()}/services/oauth2/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -49,7 +51,7 @@ async function getToken() {
 function guard(demoKey, { demoRecipient = false } = {}) {
   // Sends to the preset demo phone need no key; any other number (or creating definitions) does.
   if (!demoRecipient && process.env.DIRECT_SEND_KEY && demoKey !== process.env.DIRECT_SEND_KEY) throw fail(401, 'Missing or wrong demo key.');
-  if (!configured()) throw fail(503, 'Direct Send is not configured. Set SF_MY_DOMAIN, SF_CLIENT_ID and SF_CLIENT_SECRET (app needs the sfap_api scope).');
+  if (!configured()) throw fail(503, 'Direct Send is not configured. Set DIRECT_SEND_MY_DOMAIN (or SF_MY_DOMAIN), DIRECT_SEND_CLIENT_ID and DIRECT_SEND_CLIENT_SECRET (app needs the sfap_api scope).');
 }
 
 async function call(url, body) {
@@ -103,7 +105,7 @@ async function createDefinition(def = {}, demoKey) {
     if (!def[k]) throw fail(400, `${k} is required.`);
   }
   const body = Object.fromEntries(Object.entries(def).filter(([, v]) => v !== '' && v != null));
-  const url = `${process.env.SF_MY_DOMAIN}/services/data/${API_VERSION}/connect/e360/rcs/sendDefinition`;
+  const url = `${myDomain()}/services/data/${API_VERSION}/connect/e360/rcs/sendDefinition`;
   return { ...(await call(url, body)), sent: body };
 }
 

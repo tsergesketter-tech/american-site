@@ -15,15 +15,15 @@ const uuid = () =>
 // Demo order. Each preset carries its own send definition and $content fields (they match the CMS schema).
 // `images` are the same card with a different photo (each has its own send definition); `def` is the original image.
 const PRESET_LIST = [
-  { name: 'IROP · Flight delayed', def: '539Ho000000XZGV', images: { terminal: '539Ho000000XZGf', plane: '539Ho000000XZGk' },
+  { name: 'IROP · Flight delayed', def: '539i8000001SrvF', images: { terminal: '539i8000001SsbB', plane: '539i8000001Sscn' },
     content: { firstName: 'Maya', flight: 'AA 2245', newDepartTime: '8:50 AM', destination: 'Austin', waiverId: 'W-1204', heldFlight: 'AA 1457', heldTime: '12:30 PM' } },
-  { name: '1 · Welcome', def: '539Ho000000XZEU', images: { plane: '539Ho000000XZEt', austin: '539Ho000000XZEy' },
+  { name: '1 · Welcome', def: '539i8000001SrTp', images: { plane: '539i8000001Ss4v', austin: '539i8000001Ss6X' },
     content: { firstName: 'Maya', destination: 'Austin' } },
-  { name: '2 · Day before', def: '539Ho000000XZEZ', images: { plane: '539Ho000000XZF3', sky: '539Ho000000XZF8' },
+  { name: '2 · Day before', def: '539i8000001SpLa', images: { plane: '539i8000001Ss89', sky: '539i8000001Ss9l' },
     content: { firstName: 'Maya', destination: 'Austin', departTime: '7:05 AM' } },
-  { name: '3 · Connection at risk', def: '539Ho000000XZEP', images: { terminal: '539Ho000000XZFD', walkway: '539Ho000000XZFI' },
+  { name: '3 · Connection at risk', def: '539i8000001SrqP', images: { terminal: '539i8000001SsBN', walkway: '539i8000001SsCz' },
     content: { firstName: 'Maya', connectCity: 'Dallas/Fort Worth', newFlight: 'AA 1457', newDepartTime: '12:30 PM', seat: '12C' } },
-  { name: '4 · Recovery', def: '539Ho000000XZEe', images: { lounge: '539Ho000000XZFX', austin: '539Ho000000XZFc' },
+  { name: '4 · Recovery', def: '539i8000001SpLb', images: { lounge: '539i8000001SsJR', austin: '539i8000001SsL3' },
     content: { firstName: 'Maya', bonusPoints: '5,000', newTier: 'Platinum' } },
 ];
 const PRESETS = Object.fromEntries(PRESET_LIST.map((p) => [p.name, p]));
