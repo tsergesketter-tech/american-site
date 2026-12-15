@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMember } from '../../context/MemberContext';
 import CardOfferEmail, { LinkCard } from './CardOfferEmail';
+import KnowEmail from './KnowEmail';
 import { SUBJECT, BRAND, AGENT, messageFor, offerMessage, nextAgentKind, REPLY_MS } from './emailAgent';
 
 const OFFER_ARRIVAL_MS = 3000; // concierge click on aa.com → email lands, like real delivery
@@ -28,6 +29,7 @@ const rich = (s) => s.split(/(\*\*[^*]+\*\*)/).map((p, i) => (p.startsWith('**')
 
 // The rest of Maya's inbox. Fictional senders and content.
 const OTHER_ROWS = [
+  { id: 'know', from: 'American Airlines', email: 'no-reply@info.email.aa.com', subject: 'Maya, things to know before Austin', snippet: 'Your trip is almost here. Check in opens Thursday, plus ID, bags, and a reminder to sort out where you’re staying.', time: '9:41 AM', unread: true, label: 'Travel' },
   { id: 'trip', from: 'American Airlines', email: 'no-reply@info.email.aa.com', subject: `Your trip confirmation (${TRIP.locator})`, snippet: `Chicago to Austin · ${TRIP.date} · AA 2245 departs ORD 7:05 AM. Check in opens 24 hours before departure.`, time: '8:02 AM', unread: true, label: 'Travel' },
   { id: 'cal', from: 'Google Calendar', email: 'calendar-notification@google.com', subject: 'Reminder: AA 2245 ORD → DFW, AA 2318 DFW → AUS', snippet: 'Fri Dec 18, 2026 7:05am – 11:55am (CST) · Maya Torres', time: '7:30 AM',
     body: ['**Flight to Austin (AA 2245 / AA 2318)**', 'Friday, December 18, 2026 · 7:05am – 11:55am (Central Time)', 'O’Hare International Airport (ORD), Terminal 3', 'Confirmation: KXPQ7M · Seats 14C and 8C', 'Reminder: 2 days before. You’re receiving this email because you set a reminder for this event in Google Calendar.'] },
@@ -35,8 +37,6 @@ const OTHER_ROWS = [
     body: ['Yes! Let’s do 8pm on South Congress. I’ll grab a table for four, text me when you land.', 'Dev and Sam are in too. Sam wants tacos, I’m voting for the patio place we went to last spring, so we may have to arm wrestle.', 'So excited you’re finally coming down!', 'P'] },
   { id: 'path', from: 'American Airlines AAdvantage', email: 'AAdvantage@loyalty.ms.aa.com', subject: 'Maya, your path to Platinum', snippet: 'You’re a few thousand Loyalty Points from AAdvantage Platinum®. Here are a few ways to get there.', time: 'Dec 15',
     body: ['Hello, Maya,', 'You’re closer than you think to **AAdvantage Platinum®** status. Every flight, hotel stay, car rental and eligible card purchase earns Loyalty Points.', '• Fly American and our oneworld® partners\n• Book hotels and cars through AAdvantage Hotels™ and Cars\n• Shop through the AAdvantage eShopping℠ portal\n• Earn on everyday spending with a Citi® / AAdvantage® card', 'Track your progress any time on aa.com or in the American app.', 'American Airlines AAdvantage®'] },
-  { id: 'hotel', from: 'Hotel San Jacinto', email: 'stay@hotelsanjacinto.example.com', subject: 'Your South Congress stay is almost here', snippet: 'We can’t wait to welcome you, Maya. Early check-in requests can be made by replying to this email.', time: 'Dec 15', label: 'Travel',
-    body: ['Hi Maya,', 'We can’t wait to welcome you to South Congress. Your room is booked for **Fri, Dec 18 – Sun, Dec 20**.', 'Check-in is from 3:00 PM. If you’re arriving earlier, reply to this email and we’ll do our best to have your room ready. Bags can be dropped at the front desk any time.', 'The pool bar is open until 10 PM, and our team is happy to point you to the best live music on the street that night.', 'See you soon,\nThe Hotel San Jacinto team'] },
   { id: 'lib', from: 'Chicago Public Library', email: 'notices@library.example.org', subject: 'Your hold is ready for pickup', snippet: 'An item you requested is ready at the Lincoln Park branch through Dec 22.', time: 'Dec 14',
     body: ['Dear Maya Torres,', 'The following item is ready for pickup at **Lincoln Park Branch**:', '“The Overstory” by Richard Powers', 'It will be held for you through Tuesday, December 22. Bring your library card or photo ID.', 'Chicago Public Library'] },
   { id: 'kim', from: 'Kim Alvarez', email: 'kim.alvarez@example.com', subject: 'Q4 offsite deck, final', snippet: 'Attached the final version. Thanks everyone for the edits this week, see you in Austin.', time: 'Dec 14', attach: 'Q4 offsite.pdf', label: 'Work',
@@ -371,7 +371,7 @@ const SimpleView = ({ row, onBack }) => (
           <div className="gm-mh-r"><span>{row.time}</span></div>
         </div>
         <div className="gm-msg-body">
-          {row.id === 'trip' ? <TripEmail /> : (
+          {row.id === 'trip' ? <TripEmail /> : row.id === 'know' ? <KnowEmail /> : (
             <div className="gm-body">
               {(row.body || [row.snippet]).map((p) => <p key={p}>{p.split('\n').map((l, i) => <React.Fragment key={i}>{i > 0 && <br />}{rich(l)}</React.Fragment>)}</p>)}
             </div>

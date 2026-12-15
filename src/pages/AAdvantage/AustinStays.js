@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useMember } from '../../context/MemberContext';
 import { AUSTIN_STAYS, AUSTIN_THINGS, AUSTIN_FOOD, HOTEL_NIGHTS, HOTEL_LP_PER_DOLLAR, TRIP, fmt } from './data';
 import { Heart } from './icons';
@@ -42,8 +42,18 @@ const Item = ({ image, name, detail, link, linkSaves, saved, onSave }) => (
 );
 
 const AustinStays = () => {
-  const { signals, addSignal, personalized } = useMember();
+  const { signals, addSignal, personalized, hotelBooked, member } = useMember();
+  // Arriving from the "things to know" email's lodging link (?focus=lodging).
+  const [params] = useSearchParams();
+  const lodgingFocus = params.get('focus') === 'lodging' && !hotelBooked;
+  const sectionRef = useRef(null);
   const [tab, setTab] = useState('stay');
+  useEffect(() => {
+    if (!lodgingFocus || !personalized) return undefined;
+    // Wait for the hero to lay out so the scroll lands on the trip module, not short of it.
+    const t = setTimeout(() => sectionRef.current?.scrollIntoView({ block: 'start' }), 500);
+    return () => clearTimeout(t);
+  }, [lodgingFocus, personalized]);
   const tabRefs = useRef({});
   const has = (type, id) => signals.some((s) => s.type === type && s.id === id);
 
@@ -73,7 +83,7 @@ const AustinStays = () => {
   const flights = TRIP.segments.map((s) => s.flight).join(' / ');
 
   return (
-    <section className="aa-home-stays bg-white" aria-labelledby="trip-h" style={{ fontFamily: "'Helvetica Neue', Arial, sans-serif" }}>
+    <section ref={sectionRef} className="aa-home-stays bg-white" aria-labelledby="trip-h" style={{ fontFamily: "'Helvetica Neue', Arial, sans-serif" }}>
       <div className="max-w-7xl mx-auto px-4 pt-14 pb-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
           <h2 id="trip-h" className="text-[2rem] font-light text-[#00205b]">Your trip to {dest.toCity}</h2>
@@ -81,6 +91,15 @@ const AustinStays = () => {
         </div>
         <p className="mt-2 text-base text-[#222]">Fri, Dec 18 – Sun, Dec 20 · {flights} · Trip {TRIP.locator}</p>
         <p className="mt-1 text-base text-[#5f6f7c]">Austin this weekend: mild, highs in the 60s</p>
+
+        {lodgingFocus && (
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1 bg-[#e2effe] border-l-4 border-[#0078d2] px-5 py-4" role="note">
+            <p className="text-lg text-[#00205b] font-medium">Looking for lodging, {member.firstName}?</p>
+            <p className="text-base text-[#36495a]">
+              You land in {dest.toCity} Friday at {dest.arrive}. Here are stays for Dec 18 – Dec 20. Hotels booked on aa.com earn Loyalty Points toward your next status level.
+            </p>
+          </div>
+        )}
 
         <div role="tablist" aria-label="Plan your Austin weekend" className="mt-8 flex gap-8 border-b border-[#d0dae0]">
           {TABS.map((t) => {
