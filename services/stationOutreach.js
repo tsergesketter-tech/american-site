@@ -21,6 +21,7 @@ const ds = require('./directSendRcs');
 const SMS_NUMBER = '+18269266077';
 const SUBSCRIPTION_CHANNEL = '0eBi800000029iLEAQ'; // Trip Updates SMS
 const SMS_CHANNEL_TYPE = '0eFDm000000oMVKMA2';     // EngagementChannelType SMS
+const SMS_CHANNEL_ID = '0Mji80000006ufRCAQ';       // MessagingChannel for +1 826-926-6077
 
 const SCENARIOS = {
   DELAY: { label: 'Flight delay', sendDefinitionId: '539i8000001To45', blurb: 'Weather delay, a held seat, and options to rebook' },
@@ -88,7 +89,23 @@ async function ensureOptIn(phone, firstName) {
       ConsentCapturedSource: 'Demo station',
     });
   }
+  await ensureEndUser(phone);
   return cpp.ParentId;
+}
+
+// Direct Send SMS only delivers to numbers that already have a MessagingEndUser on the sender
+// (normally created when the guest texts in first), so create an opted-in one up front.
+async function ensureEndUser(phone) {
+  const [meu] = await soql(`SELECT Id, MessagingConsentStatus FROM MessagingEndUser WHERE MessagingChannelId = '${SMS_CHANNEL_ID}' AND MessagingPlatformKey = '${phone}' LIMIT 1`);
+  if (!meu) {
+    await create('MessagingEndUser', {
+      Name: phone, MessagingChannelId: SMS_CHANNEL_ID, MessageType: 'Text', MessagingPlatformKey: phone,
+      IsoCountryCode: phone.startsWith('+1') ? 'US' : null, MessagingConsentStatus: 'ExplicitlyOptedIn',
+    });
+  } else if (meu.MessagingConsentStatus === 'OptedOut') {
+    // Respect STOP: the guest has to text START to (826) 926-6077 themselves.
+    throw fail(409, 'This number replied STOP earlier. Text START to (826) 926-6077 to opt back in.');
+  }
 }
 
 function config() {
