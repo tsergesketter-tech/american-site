@@ -5,10 +5,11 @@
  *   POST /api/station/send    -> body { phone, firstName, scenario, consent }, header x-station-pin
  *
  * Each send:
- *   1. Normalizes the phone to E.164 (10-digit numbers are treated as US).
- *   2. Records SMS opt-in for "Trip Updates" (Individual + ContactPointPhone + CommSubscriptionConsent),
- *      because the SMS sender uses explicit opt-in. Reuses existing records for the same phone.
- *   3. Calls Direct Send SMS ({DIRECT_SEND_BASE}/messaging/sms/v1?sendDefinitionId=539...).
+ *   1. Normalizes the phone to E.164 (10-digit numbers are treated as US) and honors a prior STOP.
+ *   2. Runs the on-demand flow AA_Station_SMS_Outreach over REST (actions/custom/flow/...).
+ *      The flow's Create Consent step opts the phone in to "Trip Updates" SMS through the consent
+ *      service (CRM consent records and MessagingEndUsers don't count for marketing sends), then
+ *      the matching Send SMS step texts the scenario message.
  * Replies go to the SMS channel, where Amy (agent American) answers.
  *
  * Env vars: the Direct Send ones in directSendRcs.js, plus
@@ -19,14 +20,13 @@
 const ds = require('./directSendRcs');
 
 const SMS_NUMBER = '+18269266077';
-const SUBSCRIPTION_CHANNEL = '0eBi800000029iLEAQ'; // Trip Updates SMS
-const SMS_CHANNEL_TYPE = '0eFDm000000oMVKMA2';     // EngagementChannelType SMS
+const FLOW = 'AA_Station_SMS_Outreach';           // On-demand flow: Create Consent -> Send SMS
 const SMS_CHANNEL_ID = '0Mji80000006ufRCAQ';       // MessagingChannel for +1 826-926-6077
 
 const SCENARIOS = {
-  DELAY: { label: 'Flight delay', sendDefinitionId: '539i8000001To45', blurb: 'Weather delay, a held seat, and options to rebook' },
-  OFFER: { label: 'AAdvantage offer', sendDefinitionId: '539i8000001To5h', blurb: 'Promotional: winter award sale' },
-  CHECKIN: { label: 'Check-in reminder', sendDefinitionId: '539i8000001To7J', blurb: 'Day-before reminder with check-in' },
+  DELAY: { label: 'Flight delay', blurb: 'Weather delay, a held seat, and options to rebook' },
+  OFFER: { label: 'AAdvantage offer', blurb: 'Promotional: winter award sale' },
+  CHECKIN: { label: 'Check-in reminder', blurb: 'Day-before reminder with check-in' },
 };
 
 const WINDOW_MS = 10 * 60 * 1000;
@@ -64,46 +64,11 @@ async function rest(method, path, body) {
 }
 
 const soql = async (q) => (await rest('GET', `query?q=${encodeURIComponent(q)}`)).records;
-const create = async (sobject, fields) => (await rest('POST', `sobjects/${sobject}`, fields)).id;
 
-// Returns the Individual id for this phone, creating Individual, ContactPointPhone and SMS opt-in as needed.
-async function ensureOptIn(phone, firstName) {
-  let [cpp] = await soql(`SELECT Id, ParentId FROM ContactPointPhone WHERE TelephoneNumber = '${phone}' ORDER BY CreatedDate LIMIT 1`);
-  if (!cpp) {
-    const individualId = await create('Individual', { FirstName: firstName || null, LastName: 'Station Guest' });
-    const id = await create('ContactPointPhone', { ParentId: individualId, TelephoneNumber: phone, IsSmsCapable: true });
-    cpp = { Id: id, ParentId: individualId };
-  }
-  const consents = await soql(`SELECT Id, PrivacyConsentStatus FROM CommSubscriptionConsent WHERE ContactPointId = '${cpp.Id}' AND CommSubscriptionChannelTypeId = '${SUBSCRIPTION_CHANNEL}'`);
-  if (!consents.some((c) => c.PrivacyConsentStatus === 'OptIn')) {
-    const now = new Date();
-    await create('CommSubscriptionConsent', {
-      Name: `${firstName || 'Station Guest'} Trip Updates SMS`.slice(0, 80),
-      ConsentGiverId: cpp.ParentId,
-      ContactPointId: cpp.Id,
-      CommSubscriptionChannelTypeId: SUBSCRIPTION_CHANNEL,
-      EngagementChannelTypeId: SMS_CHANNEL_TYPE,
-      PrivacyConsentStatus: 'OptIn',
-      EffectiveFromDate: now.toISOString().slice(0, 10),
-      ConsentCapturedDateTime: now.toISOString(),
-      ConsentCapturedSource: 'Demo station',
-    });
-  }
-  await ensureEndUser(phone);
-  return cpp.ParentId;
-}
-
-// Direct Send SMS only delivers to numbers that already have a MessagingEndUser on the sender
-// (normally created when the guest texts in first), so create an opted-in one up front.
-async function ensureEndUser(phone) {
-  const [meu] = await soql(`SELECT Id, MessagingConsentStatus FROM MessagingEndUser WHERE MessagingChannelId = '${SMS_CHANNEL_ID}' AND MessagingPlatformKey = '${phone}' LIMIT 1`);
-  if (!meu) {
-    await create('MessagingEndUser', {
-      Name: phone, MessagingChannelId: SMS_CHANNEL_ID, MessageType: 'Text', MessagingPlatformKey: phone,
-      IsoCountryCode: phone.startsWith('+1') ? 'US' : null, MessagingConsentStatus: 'ExplicitlyOptedIn',
-    });
-  } else if (meu.MessagingConsentStatus === 'OptedOut') {
-    // Respect STOP: the guest has to text START to (826) 926-6077 themselves.
+// Respect STOP: if the guest opted out on the SMS channel, they have to text START themselves.
+async function assertNotOptedOut(phone) {
+  const [meu] = await soql(`SELECT MessagingConsentStatus FROM MessagingEndUser WHERE MessagingChannelId = '${SMS_CHANNEL_ID}' AND MessagingPlatformKey = '${phone}' LIMIT 1`);
+  if (meu && meu.MessagingConsentStatus === 'OptedOut') {
     throw fail(409, 'This number replied STOP earlier. Text START to (826) 926-6077 to opt back in.');
   }
 }
@@ -120,7 +85,8 @@ function config() {
 async function send({ phone, firstName, scenario, consent } = {}, pin) {
   if (process.env.STATION_PIN && pin !== process.env.STATION_PIN) throw fail(401, 'Wrong station PIN.');
   if (!ds.configured()) throw fail(503, 'Direct Send is not configured on this server.');
-  const s = SCENARIOS[String(scenario || '').toUpperCase()];
+  const key = String(scenario || '').toUpperCase();
+  const s = SCENARIOS[key] && { id: key, ...SCENARIOS[key] };
   if (!s) throw fail(400, `scenario must be one of ${Object.keys(SCENARIOS).join(', ')}.`);
   if (consent !== true) throw fail(400, 'The guest needs to agree to receive texts first.');
   const to = toE164(phone);
@@ -128,14 +94,13 @@ async function send({ phone, firstName, scenario, consent } = {}, pin) {
   rateLimit(to);
 
   const started = Date.now();
-  // The demo phone keeps its Data Cloud identity; everyone else gets an Individual from the opt-in records.
-  const individual = to === process.env.DEMO_RCS_TO && process.env.DEMO_RCS_INDIVIDUAL
-    ? (await ensureOptIn(to, name), process.env.DEMO_RCS_INDIVIDUAL)
-    : `Individual__dlm/${await ensureOptIn(to, name)}`;
-  const url = `${ds.base()}/messaging/sms/v1?sendDefinitionId=${s.sendDefinitionId}`;
-  const result = await ds.call(url, { to, individualId: individual, attributes: { $content: { firstName: name || 'there' } } });
-  const ok = result.status >= 200 && result.status < 300;
-  return { ok, status: result.status, ms: Date.now() - started, to: `…${to.slice(-4)}`, scenario: s.label, response: result.response };
+  await assertNotOptedOut(to);
+  // On-demand flow: Create Consent (Trip Updates SMS opt-in, via the consent service), then Send SMS.
+  const [result] = await rest('POST', `actions/custom/flow/${FLOW}`, {
+    inputs: [{ TelephoneNumber: to, phone: to, firstName: name || 'there', scenario: s.id }],
+  });
+  const ok = Boolean(result && result.isSuccess);
+  return { ok, status: ok ? 200 : 502, ms: Date.now() - started, to: `…${to.slice(-4)}`, scenario: s.label, errors: ok ? undefined : result && result.errors };
 }
 
 module.exports = { send, config, SCENARIOS };
