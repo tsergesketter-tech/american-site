@@ -109,4 +109,4 @@ async function createDefinition(def = {}, demoKey) {
   return { ...(await call(url, body)), sent: body };
 }
 
-module.exports = { send, createDefinition, config, configured };
+module.exports = { send, createDefinition, config, configured, getToken, call, base, myDomain, API_VERSION };

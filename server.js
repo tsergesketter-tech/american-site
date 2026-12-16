@@ -14,6 +14,7 @@ const eventLogger = require('./services/eventLogger');
 const agentforceConcierge = require('./services/agentforceConcierge');
 const directSendRcs = require('./services/directSendRcs');
 const iropDemo = require('./services/iropDemo');
+const stationOutreach = require('./services/stationOutreach');
 
 const app = express();
 
@@ -653,6 +654,27 @@ app.post('/api/rcs/send-definition', async (req, res) => {
 });
 
 // ============================================
+// Demo station outreach (Amy texts first over SMS)
+// ============================================
+
+app.get('/api/station/config', (req, res) => {
+  res.json(stationOutreach.config());
+});
+
+app.post('/api/station/send', async (req, res) => {
+  try {
+    const result = await stationOutreach.send(req.body || {}, req.get('x-station-pin'));
+    console.log('[Station SMS]', result.scenario, result.to, result.status, `${result.ms}ms`);
+    res.status(result.ok ? 200 : 502).json(result);
+  } catch (error) {
+    console.error('[Station SMS]', error.message);
+    res.status(error.status || 502).json({ error: error.message });
+  }
+});
+
+app.get('/station', (req, res) => res.sendFile(path.join(__dirname, 'public', 'station.html')));
+
+// ============================================
 // IROP rebook deep link (RCS card -> /rebook -> confirm card back in the thread)
 // ============================================
 
@@ -710,6 +732,14 @@ a{display:inline-block;margin-top:16px;padding:14px 22px;border-radius:10px;back
 // ============================================
 // Static Files & React App
 // ============================================
+
+// Amy's contact card (the "Save contact" button on the RCS card and the SMS link). Served as text/vcard so
+// iPhone shows "Create New Contact" and Android hands it to Contacts.
+app.get('/amy.vcf', (req, res) => {
+  res.type('text/vcard; charset=utf-8');
+  res.set('Content-Disposition', 'inline; filename="American Airlines.vcf"');
+  res.sendFile(path.join(__dirname, 'public', 'amy.vcf'));
+});
 
 // Serve static files from the React app build directory
 app.use(express.static(path.join(__dirname, 'build')));

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amy texts you first · American Airlines demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Urbanist:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0E2753; --navy-deep: #081A3A; --sky: #57B6F9; --red: #C9313B; --mist: #E8EEF6;
+    --ink: #0E2753; --muted: #5B6B86; --line: #D5DEEB;
+    --display: 'Urbanist', system-ui, sans-serif; --text: 'Figtree', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: var(--text); color: #fff; min-height: 100vh;
+    background: radial-gradient(1200px 700px at 80% 10%, #16376F 0%, var(--navy) 45%, var(--navy-deep) 100%);
+    display: grid; place-items: center; padding: 32px 20px;
+  }
+  .wrap { width: 100%; max-width: 1040px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+  .eyebrow { color: var(--sky); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: 14px; }
+  h1 { font: 700 56px/1.05 var(--display); margin: 14px 0 18px; letter-spacing: -0.01em; }
+  .lede { font-size: 20px; line-height: 1.5; color: #C7D3E6; margin: 0 0 28px; max-width: 30ch; }
+  .how { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .how li { display: flex; gap: 14px; align-items: baseline; color: #C7D3E6; font-size: 17px; }
+  .how b { color: #fff; font-weight: 600; }
+  .how span.n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--sky); color: var(--navy); display: grid; place-items: center; font-weight: 700; font-size: 14px; transform: translateY(5px); }
+
+  .card { background: #fff; color: var(--ink); border-radius: 24px; padding: 32px; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  label.field { display: block; font-weight: 600; font-size: 14px; margin: 0 0 8px; color: var(--muted); }
+  input[type=text], input[type=tel], input[type=password] {
+    width: 100%; font: 500 22px var(--text); color: var(--ink); padding: 14px 16px; border: 2px solid var(--line); border-radius: 14px; outline: none; background: #fff;
+  }
+  input:focus-visible { border-color: var(--sky); box-shadow: 0 0 0 4px rgba(87,182,249,.25); }
+  .row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; margin-bottom: 22px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 20px; }
+  legend { font-weight: 600; font-size: 14px; color: var(--muted); margin-bottom: 8px; padding: 0; }
+  .scen { display: grid; gap: 10px; }
+  .scen label { display: flex; gap: 14px; align-items: center; border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: border-color .15s, background .15s; }
+  .scen input { position: absolute; opacity: 0; pointer-events: none; }
+  .scen .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--mist); font-size: 20px; }
+  .scen .t { font-weight: 600; font-size: 18px; }
+  .scen .d { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .scen label:has(input:checked) { border-color: var(--navy); background: #F3F7FC; }
+  .scen label:has(input:focus-visible) { box-shadow: 0 0 0 4px rgba(87,182,249,.35); }
+  .scen label:has(input:checked) .ic { background: var(--navy); }
+  .consent { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: var(--muted); margin: 0 0 22px; cursor: pointer; }
+  .consent input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--navy); }
+  button.send {
+    width: 100%; border: 0; border-radius: 14px; padding: 18px; font: 700 20px var(--display); letter-spacing: .01em;
+    background: var(--red); color: #fff; cursor: pointer; transition: filter .15s, transform .05s;
+  }
+  button.send:hover { filter: brightness(1.07); }
+  button.send:active { transform: translateY(1px); }
+  button.send:disabled { background: #B8C2D3; cursor: not-allowed; }
+  .status { min-height: 24px; margin-top: 14px; font-size: 15px; text-align: center; }
+  .status.err { color: var(--red); }
+  .pin { margin-bottom: 22px; }
+
+  .done { text-align: center; padding: 18px 4px; }
+  .done .big { font: 700 34px/1.15 var(--display); margin: 12px 0 10px; }
+  .done p { color: var(--muted); font-size: 17px; line-height: 1.5; margin: 0 0 22px; }
+  .done .check { width: 72px; height: 72px; border-radius: 50%; background: #E6F4EA; display: grid; place-items: center; margin: 0 auto; }
+  .done .tips { text-align: left; background: var(--mist); border-radius: 14px; padding: 16px 18px; font-size: 15px; line-height: 1.6; margin-bottom: 22px; }
+  button.again { background: var(--navy); }
+  .fine { color: #93A3BE; font-size: 13px; margin-top: 26px; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 860px) {
+    .wrap { grid-template-columns: 1fr; gap: 28px; }
+    h1 { font-size: 40px; }
+    .row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section>
+    <div class="eyebrow">American Airlines · Agentforce demo</div>
+    <h1>Let Amy text you first</h1>
+    <p class="lede">Enter your mobile number and pick a moment. American's AI agent texts you, and you can text her back.</p>
+    <ol class="how">
+      <li><span class="n">1</span><span><b>Pick a scenario</b> and enter your number</span></li>
+      <li><span class="n">2</span><span><b>Amy texts you</b> from (826) 926-6077</span></li>
+      <li><span class="n">3</span><span><b>Reply</b> with a keyword or anything you'd ask an airline</span></li>
+    </ol>
+    <p class="fine">Demo experience. Msg and data rates may apply. Reply STOP to opt out.</p>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <form id="f" novalidate>
+      <div class="pin" id="pinBox" hidden>
+        <label class="field" for="pin">Station PIN</label>
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="row">
+        <div>
+          <label class="field" for="name">First name</label>
+          <input id="name" type="text" autocomplete="off" autocapitalize="words" maxlength="30" placeholder="Maya">
+        </div>
+        <div>
+          <label class="field" for="phone">Mobile number</label>
+          <input id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="(415) 555-0100" required>
+        </div>
+      </div>
+      <fieldset>
+        <legend>What should Amy text about?</legend>
+        <div class="scen" id="scen"></div>
+      </fieldset>
+      <label class="consent"><input id="consent" type="checkbox"> <span>I agree to receive demo text messages from American Airlines at this number. Reply STOP to opt out.</span></label>
+      <button class="send" id="send" type="submit">Text me</button>
+      <div class="status" id="status" role="status"></div>
+    </form>
+
+    <div class="done" id="done" hidden>
+      <div class="check" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1E7B3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <div class="big">Check your phone</div>
+      <p id="doneMsg">Amy just texted you. Reply right in Messages.</p>
+      <div class="tips" id="tips"></div>
+      <button class="send again" id="again" type="button">Next guest</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  const ICONS = { DELAY: '⏱️', OFFER: '🎁', CHECKIN: '🧳' };
+  const TIPS = {
+    DELAY: 'Try replying <b>KEEP</b>, <b>OPTIONS</b>, "Am I owed anything?" or "Where can I wait?"',
+    OFFER: 'Try replying <b>DEALS</b>, "What can I do with my miles?" or "Plan a trip to Miami"',
+    CHECKIN: 'Try replying <b>CHECKIN</b>, <b>BAGS</b>, or "Can I get an earlier flight?"',
+  };
+  const $ = (id) => document.getElementById(id);
+  let cfg = { scenarios: [], pinRequired: false };
+  let resetTimer;
+
+  fetch('/api/station/config').then((r) => r.json()).then((c) => {
+    cfg = c;
+    $('pinBox').hidden = !c.pinRequired;
+    $('pin').value = localStorage.getItem('stationPin') || '';
+    $('scen').innerHTML = c.scenarios.map((s, i) => `
+      <label><input type="radio" name="scenario" value="${s.id}" ${i === 0 ? 'checked' : ''}>
+        <span class="ic" aria-hidden="true">${ICONS[s.id] || '💬'}</span>
+        <span><div class="t">${s.label}</div><div class="d">${s.blurb}</div></span></label>`).join('');
+    if (!c.configured) setStatus('Direct Send is not configured on this server.', true);
+  }).catch(() => setStatus('Could not reach the server.', true));
+
+  // (415) 555-0100 as you type, for US numbers
+  $('phone').addEventListener('input', (e) => {
+    const v = e.target.value;
+    if (v.trim().startsWith('+')) return;
+    const d = v.replace(/\D/g, '').replace(/^1/, '').slice(0, 10);
+    e.target.value = d.length > 6 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : d.length > 3 ? `(${d.slice(0, 3)}) ${d.slice(3)}` : d;
+  });
+
+  function setStatus(msg, err) { $('status').textContent = msg; $('status').className = 'status' + (err ? ' err' : ''); }
+
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const scenario = (document.querySelector('input[name=scenario]:checked') || {}).value;
+    if ($('phone').value.replace(/\D/g, '').length < 10) return setStatus('Enter a 10-digit mobile number.', true), $('phone').focus();
+    if (!$('consent').checked) return setStatus('Check the box to agree to receive texts.', true), $('consent').focus();
+    if (cfg.pinRequired) localStorage.setItem('stationPin', $('pin').value);
+    $('send').disabled = true; setStatus('Sending…');
+    try {
+      const r = await fetch('/api/station/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-station-pin': $('pin').value },
+        body: JSON.stringify({ phone: $('phone').value, firstName: $('name').value, scenario, consent: true }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.ok) throw new Error(data.error || `Send failed (${data.status || r.status}).`);
+      $('doneMsg').textContent = `Amy just texted the number ending ${data.to.replace('…', '')}. Reply right in Messages.`;
+      $('tips').innerHTML = TIPS[scenario] || '';
+      $('f').hidden = true; $('done').hidden = false; setStatus('');
+      clearTimeout(resetTimer); resetTimer = setTimeout(reset, 60000);
+    } catch (err) {
+      setStatus(err.message, true);
+    } finally {
+      $('send').disabled = false;
+    }
+  });
+
+  function reset() {
+    clearTimeout(resetTimer);
+    $('name').value = ''; $('phone').value = ''; $('consent').checked = false;
+    $('done').hidden = true; $('f').hidden = false; setStatus(''); $('name').focus();
+  }
+  $('again').addEventListener('click', reset);
+</script>
+</body>
+</html>
